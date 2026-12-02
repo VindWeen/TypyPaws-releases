@@ -27,12 +27,10 @@ function formatFeedbackDate(raw) {
   const s = String(raw || "").trim();
   if (!s) return "";
 
-  // Already in dd/MM/yyyy HH:mm
   if (/^\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}$/.test(s)) {
     return s.replace(/\s+/, " • ");
   }
 
-  // Google Sheets Date.toString() e.g. "Thu Dec 03 2026 00:51:00 GMT+0700 (Giờ Đông Dương)"
   const parsed = new Date(s);
   if (!Number.isNaN(parsed.getTime())) {
     const dd = String(parsed.getDate()).padStart(2, "0");
@@ -114,7 +112,9 @@ function switchTab(tab) {
   el("panel-submit").classList.toggle("hidden", !isSubmit);
   el("panel-board").classList.toggle("hidden", isSubmit);
   el("tab-btn-submit").classList.toggle("active", isSubmit);
+  el("tab-btn-submit").setAttribute("aria-selected", String(isSubmit));
   el("tab-btn-board").classList.toggle("active", !isSubmit);
+  el("tab-btn-board").setAttribute("aria-selected", String(!isSubmit));
 
   if (!isSubmit && !hasLoadedBoard) {
     void loadFeedbackBoard();
@@ -179,31 +179,55 @@ function fileToBase64(file) {
   });
 }
 
-function statusBadgeClass(status) {
-  if (status === "Đã xong") return "badge-status-done";
-  if (status === "Đang xử lý") return "badge-status-wip";
-  if (status === "Đã ghi nhận") return "badge-status-ack";
-  return "badge-status-new";
+function statusDotClass(status) {
+  if (status === "Đã xong") return "dot-done";
+  if (status === "Đang xử lý") return "dot-wip";
+  if (status === "Đã ghi nhận") return "dot-ack";
+  return "dot-new";
 }
 
-function statusCardClass(status) {
-  if (status === "Đã xong") return "st-done";
-  if (status === "Đang xử lý") return "st-wip";
-  if (status === "Đã ghi nhận") return "st-ack";
-  return "st-new";
+function updateFilterCounts() {
+  const counts = {
+    all: allItems.length,
+    new: 0,
+    wip: 0,
+    ack: 0,
+    done: 0,
+  };
+  for (const item of allItems) {
+    if (item.status === "Mới") counts.new++;
+    else if (item.status === "Đang xử lý") counts.wip++;
+    else if (item.status === "Đã ghi nhận") counts.ack++;
+    else if (item.status === "Đã xong") counts.done++;
+  }
+  el("count-all").textContent = String(counts.all);
+  el("count-new").textContent = String(counts.new);
+  el("count-wip").textContent = String(counts.wip);
+  el("count-ack").textContent = String(counts.ack);
+  el("count-done").textContent = String(counts.done);
+
+  const tabCount = el("tab-board-count");
+  tabCount.textContent = String(counts.all);
+  tabCount.classList.toggle("hidden", counts.all === 0);
 }
 
-function updateSummaryCounts() {
-  el("stat-total").textContent = String(allItems.length);
-  el("stat-new").textContent = String(allItems.filter((i) => i.status === "Mới").length);
-  el("stat-wip").textContent = String(
-    allItems.filter((i) => i.status === "Đang xử lý" || i.status === "Đã ghi nhận").length
-  );
-  el("stat-done").textContent = String(allItems.filter((i) => i.status === "Đã xong").length);
+function renderLoadingSkeleton() {
+  const container = el("feedback-list");
+  container.textContent = "";
+  for (let i = 0; i < 3; i++) {
+    const row = document.createElement("div");
+    row.className = "skeleton-row";
+    const line1 = document.createElement("div");
+    line1.className = "skel-line skel-short";
+    const line2 = document.createElement("div");
+    line2.className = "skel-line skel-long";
+    row.append(line1, line2);
+    container.appendChild(row);
+  }
 }
 
 function renderBoard() {
-  updateSummaryCounts();
+  updateFilterCounts();
 
   const catFilter = el("cat-filter").value;
   const sortOrder = el("sort-order").value;
@@ -232,7 +256,14 @@ function renderBoard() {
   container.textContent = "";
 
   if (pageItems.length === 0) {
-    el("board-status").textContent = "Chưa có mục nào khớp với bộ lọc hiện tại.";
+    el("board-status").textContent = "Không có kết quả nào.";
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent =
+      allItems.length === 0
+        ? "Chưa có góp ý nào được ghi nhận. Bạn có thể là người đầu tiên chia sẻ!"
+        : "Chưa có mục nào khớp với bộ lọc hiện tại.";
+    container.appendChild(empty);
     el("pagination").classList.add("hidden");
     return;
   }
@@ -240,8 +271,8 @@ function renderBoard() {
   el("board-status").textContent = `Hiển thị ${list.length} phản hồi`;
 
   for (const item of pageItems) {
-    const card = document.createElement("article");
-    card.className = `fb-item ${statusCardClass(item.status)}`;
+    const row = document.createElement("article");
+    row.className = "fb-row";
 
     const head = document.createElement("div");
     head.className = "fb-head";
@@ -251,45 +282,59 @@ function renderBoard() {
     idSpan.textContent = `#${item.id}`;
 
     const catSpan = document.createElement("span");
-    catSpan.className = `badge ${item.category === "Báo lỗi" ? "badge-bug" : "badge-idea"}`;
+    catSpan.className = `fb-cat ${item.category === "Báo lỗi" ? "cat-bug" : "cat-idea"}`;
     catSpan.textContent = item.category;
 
-    const stSpan = document.createElement("span");
-    stSpan.className = `badge ${statusBadgeClass(item.status)}`;
-    stSpan.textContent = item.status;
+    const statusBadge = document.createElement("span");
+    statusBadge.className = "fb-status";
+    const dot = document.createElement("span");
+    dot.className = `status-dot ${statusDotClass(item.status)}`;
+    const statusText = document.createElement("span");
+    statusText.textContent = item.status;
+    statusBadge.append(dot, statusText);
 
     const nickSpan = document.createElement("span");
     nickSpan.className = "fb-nick";
     nickSpan.textContent = item.nickname || "Ẩn danh";
 
     const dateSpan = document.createElement("span");
-    dateSpan.className = "fb-meta";
+    dateSpan.className = "fb-date";
     dateSpan.textContent = formatFeedbackDate(item.createdAt);
 
-    head.append(idSpan, catSpan, stSpan, nickSpan, dateSpan);
-    card.appendChild(head);
+    head.append(idSpan, catSpan, statusBadge, nickSpan, dateSpan);
+    row.appendChild(head);
 
     const bodyP = document.createElement("p");
     bodyP.className = "fb-content";
     bodyP.textContent = item.content;
-    card.appendChild(bodyP);
+    row.appendChild(bodyP);
 
     if (item.devReply) {
-      const replyBox = document.createElement("div");
-      replyBox.className = "fb-reply";
+      const thread = document.createElement("div");
+      thread.className = "fb-reply-thread";
 
-      const replyTitle = document.createElement("div");
-      replyTitle.className = "fb-reply-title";
-      replyTitle.textContent = "Phản hồi từ TypyPaws:";
+      const author = document.createElement("div");
+      author.className = "fb-reply-author";
+
+      const avatar = document.createElement("img");
+      avatar.className = "fb-reply-avatar";
+      avatar.src = "./favicon.png";
+      avatar.alt = "";
+
+      const authorName = document.createElement("span");
+      authorName.textContent = "TypyPaws phản hồi";
+
+      author.append(avatar, authorName);
 
       const replyText = document.createElement("div");
+      replyText.className = "fb-reply-text";
       replyText.textContent = item.devReply;
 
-      replyBox.append(replyTitle, replyText);
-      card.appendChild(replyBox);
+      thread.append(author, replyText);
+      row.appendChild(thread);
     }
 
-    container.appendChild(card);
+    container.appendChild(row);
   }
 
   if (totalPages > 1) {
@@ -308,11 +353,13 @@ async function loadFeedbackBoard() {
     return;
   }
   el("board-status").textContent = "Đang tải danh sách góp ý...";
+  renderLoadingSkeleton();
   try {
     const res = await fetch(APPS_SCRIPT_URL);
     const data = await res.json();
     if (!data.ok) {
       el("board-status").textContent = data.error || "Không tải được dữ liệu.";
+      el("feedback-list").textContent = "";
       return;
     }
     allItems = Array.isArray(data.items) ? data.items : [];
@@ -320,6 +367,7 @@ async function loadFeedbackBoard() {
     renderBoard();
   } catch (_) {
     el("board-status").textContent = "Lỗi kết nối khi tải danh sách góp ý.";
+    el("feedback-list").textContent = "";
   }
 }
 
@@ -345,7 +393,6 @@ document.addEventListener("DOMContentLoaded", () => {
     el("char-count").textContent = `${e.target.value.length} / 1500`;
   });
 
-  // Dropzone interactions (click, keyboard Enter/Space, drag & drop, clear)
   const dropzone = el("dropzone");
   const fileInput = el("attachment");
 
@@ -427,7 +474,7 @@ document.addEventListener("DOMContentLoaded", () => {
           showAlert(
             "error",
             isVideo
-              ? "Clip vượt quá 6 MB. Hãy dán link video vào ô bên cạnh nhé."
+              ? "Clip vượt quá 6 MB. Hãy tải lên Drive/YouTube (Unlisted) rồi dán link vào ô bên cạnh nhé."
               : "Ảnh sau khi nén vẫn vượt quá 5 MB."
           );
           btn.disabled = false;

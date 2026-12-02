@@ -6,6 +6,12 @@
     <title>TypyPaws — Góp ý &amp; Theo dõi tiến độ</title>
     <link rel="icon" type="image/png" href="./favicon.png" />
     <link rel="apple-touch-icon" href="./favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
@@ -18,7 +24,7 @@
           <div>
             <h1>TypyPaws — Góp ý &amp; Báo lỗi</h1>
             <p class="subtitle">
-              Gửi phản hồi trực tiếp cho tác giả &amp; theo dõi trạng thái xử lý theo thời gian thực
+              Gửi phản hồi trực tiếp cho tác giả và theo dõi tiến độ xử lý từng mục
             </p>
           </div>
         </div>
@@ -28,7 +34,7 @@
           target="_blank"
           rel="noopener noreferrer"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="7 10 12 15 17 10" />
             <line x1="12" y1="15" x2="12" y2="3" />
@@ -37,18 +43,37 @@
         </a>
       </header>
 
-      <nav class="tabs" role="tablist">
-        <button type="button" class="tab-btn active" id="tab-btn-submit" data-tab="submit">
-          Gửi góp ý / Báo lỗi
+      <nav class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab active" id="tab-btn-submit" data-tab="submit" role="tab" aria-selected="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
+          <span>Gửi góp ý / Báo lỗi</span>
         </button>
-        <button type="button" class="tab-btn" id="tab-btn-board" data-tab="board">
-          Danh sách &amp; Tiến độ
+        <button type="button" class="nav-tab" id="tab-btn-board" data-tab="board" role="tab" aria-selected="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="8" y1="6" x2="21" y2="6" />
+            <line x1="8" y1="12" x2="21" y2="12" />
+            <line x1="8" y1="18" x2="21" y2="18" />
+            <line x1="3" y1="6" x2="3.01" y2="6" />
+            <line x1="3" y1="12" x2="3.01" y2="12" />
+            <line x1="3" y1="18" x2="3.01" y2="18" />
+          </svg>
+          <span>Danh sách &amp; Tiến độ</span>
+          <span id="tab-board-count" class="tab-count hidden">0</span>
         </button>
       </nav>
 
       <main>
-        <section id="panel-submit" class="card">
+        <!-- TAB 1: SUBMIT FORM -->
+        <section id="panel-submit" class="surface-card">
           <div id="app-context-bar" class="context-bar hidden">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+              <line x1="8" y1="21" x2="16" y2="21" />
+              <line x1="12" y1="17" x2="12" y2="21" />
+            </svg>
             <span>Ngữ cảnh từ app:</span>
             <strong id="app-context-text"></strong>
           </div>
@@ -65,33 +90,53 @@
             />
 
             <div class="grid-2">
-              <label class="field">
-                <span class="field-label">Biệt danh <small>(không bắt buộc)</small></span>
+              <div class="field">
+                <label for="nickname" class="field-label">
+                  Biệt danh <span class="label-optional">(không bắt buộc)</span>
+                </label>
                 <input
                   type="text"
                   id="nickname"
                   maxlength="40"
                   placeholder="Để trống sẽ hiển thị: Ẩn danh"
                 />
-              </label>
+              </div>
 
               <div class="field">
                 <span class="field-label">Phân loại</span>
-                <div class="cat-pills">
+                <div class="cat-pills" role="group" aria-label="Phân loại phản hồi">
                   <button type="button" class="cat-pill active" data-cat="Báo lỗi">
-                    🐞 Báo lỗi
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M8 2l1.88 1.88" />
+                      <path d="M14.12 3.88L16 2" />
+                      <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
+                      <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6z" />
+                      <path d="M12 20v-9" />
+                      <path d="M6.53 9C4.6 8.8 3 7.1 3 5" />
+                      <path d="M6 13H2" />
+                      <path d="M3 21c0-2.1 1.7-3.9 3.8-4" />
+                      <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4" />
+                      <path d="M22 13h-4" />
+                      <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4" />
+                    </svg>
+                    <span>Báo lỗi</span>
                   </button>
                   <button type="button" class="cat-pill" data-cat="Góp ý">
-                    💡 Góp ý tính năng
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M9 18h6" />
+                      <path d="M10 22h4" />
+                      <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+                    </svg>
+                    <span>Góp ý tính năng</span>
                   </button>
                 </div>
               </div>
             </div>
 
-            <label class="field">
+            <div class="field">
               <div class="label-row">
-                <span class="field-label">Nội dung chi tiết *</span>
-                <small id="char-count" class="char-counter">0 / 1500</small>
+                <label for="content" class="field-label">Nội dung chi tiết *</label>
+                <span id="char-count" class="char-counter">0 / 1500</span>
               </div>
               <textarea
                 id="content"
@@ -101,12 +146,12 @@
                 required
                 placeholder="Mô tả rõ lỗi gặp phải (ở loài nào, cử chỉ nào...) hoặc ý tưởng bạn muốn thêm..."
               ></textarea>
-            </label>
+            </div>
 
             <div class="grid-2 media-grid">
               <div class="field">
                 <span class="field-label">
-                  Đính kèm ảnh / clip ngắn <small>(Ảnh ≤ 5 MB, Clip ≤ 6 MB)</small>
+                  Đính kèm ảnh / clip ngắn <span class="label-optional">(Ảnh ≤ 5 MB, Clip ≤ 6 MB)</span>
                 </span>
 
                 <input
@@ -125,20 +170,23 @@
                 >
                   <div id="dropzone-empty" class="dropzone-empty">
                     <div class="dropzone-icon" aria-hidden="true">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                         <polyline points="17 8 12 3 7 8" />
                         <line x1="12" y1="3" x2="12" y2="15" />
                       </svg>
                     </div>
                     <div class="dropzone-title">Kéo thả ảnh / clip vào đây hoặc bấm để chọn tệp</div>
-                    <div class="dropzone-sub">Hỗ trợ PNG, JPG, WebP, GIF (≤ 5 MB) • MP4, WebM (≤ 6 MB)</div>
+                    <div class="dropzone-sub">PNG, JPG, WebP, GIF (≤ 5 MB) • MP4, WebM (≤ 6 MB)</div>
                   </div>
 
                   <div id="dropzone-selected" class="dropzone-selected hidden">
                     <img id="dropzone-thumb" class="dropzone-thumb hidden" alt="Xem trước tệp đính kèm" />
                     <div id="dropzone-video-badge" class="dropzone-video-badge hidden" aria-hidden="true">
-                      🎬
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="23 7 16 12 23 17 23 7" />
+                        <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                      </svg>
                     </div>
                     <div class="dropzone-file-meta">
                       <div id="dropzone-file-name" class="dropzone-file-name"></div>
@@ -151,25 +199,28 @@
                       title="Xóa tệp đã chọn"
                       aria-label="Xóa tệp đã chọn"
                     >
-                      ✕
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
                     </button>
                   </div>
                 </div>
 
-                <div class="callout-note privacy">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <div class="helper-note">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                     <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                   </svg>
                   <span>
-                    <strong>Riêng tư:</strong> Ảnh/video chỉ gửi riêng cho tác giả qua Drive cá nhân, <strong>không hiển thị công khai</strong>.
+                    Ảnh và clip đính kèm chỉ gửi riêng tới Google Drive cá nhân của tác giả để kiểm tra lỗi, <strong>không hiển thị công khai</strong> trên trang này.
                   </span>
                 </div>
               </div>
 
               <div class="field">
                 <label for="media-link" class="field-label">
-                  Hoặc dán link video dài <small>(Google Drive / YouTube / Streamable...)</small>
+                  Hoặc dán link video dài <span class="label-optional">(Google Drive / YouTube...)</span>
                 </label>
                 <input
                   type="url"
@@ -177,19 +228,19 @@
                   maxlength="300"
                   placeholder="https://..."
                 />
-                <div class="callout-note obs">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <div class="helper-note">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
                     <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                   </svg>
                   <span>
-                    <strong>Clip dài / quay OBS?</strong> Khi video vượt quá 6 MB, hãy up lên Drive hoặc YouTube (Không công khai) rồi dán link tại đây.
+                    Nếu clip quay màn hình dài hơn 6 MB, hãy tải lên Google Drive (bật <strong>Bất kỳ ai có đường liên kết đều xem được</strong>) hoặc YouTube (chế độ <strong>Unlisted</strong> — chỉ người có link mới xem được) rồi dán link tại đây.
                   </span>
                 </div>
               </div>
             </div>
 
-            <div id="submit-alert" class="alert hidden"></div>
+            <div id="submit-alert" class="alert hidden" role="status"></div>
 
             <div class="form-footer">
               <button type="submit" class="btn-primary" id="submit-btn">
@@ -199,33 +250,34 @@
           </form>
         </section>
 
-        <section id="panel-board" class="card hidden">
-          <div class="summary-strip">
-            <div class="stat-card total">
-              <span class="stat-label">Tổng phản hồi</span>
-              <strong class="stat-value" id="stat-total">0</strong>
-            </div>
-            <div class="stat-card new">
-              <span class="stat-label">Mới tiếp nhận</span>
-              <strong class="stat-value" id="stat-new">0</strong>
-            </div>
-            <div class="stat-card wip">
-              <span class="stat-label">Đang xử lý</span>
-              <strong class="stat-value" id="stat-wip">0</strong>
-            </div>
-            <div class="stat-card done">
-              <span class="stat-label">Đã xong</span>
-              <strong class="stat-value" id="stat-done">0</strong>
-            </div>
-          </div>
-
-          <div class="board-toolbar">
+        <!-- TAB 2: FLAT DIVIDED LIST (NO NESTED CARDS) -->
+        <section id="panel-board" class="board-shell hidden">
+          <div class="board-controls-bar">
             <div class="status-pills" id="status-filters">
-              <button type="button" class="filter-pill active" data-status="all">Tất cả</button>
-              <button type="button" class="filter-pill" data-status="Mới">Mới</button>
-              <button type="button" class="filter-pill" data-status="Đang xử lý">Đang xử lý</button>
-              <button type="button" class="filter-pill" data-status="Đã ghi nhận">Đã ghi nhận</button>
-              <button type="button" class="filter-pill" data-status="Đã xong">Đã xong</button>
+              <button type="button" class="filter-pill active" data-status="all">
+                <span>Tất cả</span>
+                <span class="pill-count" id="count-all">0</span>
+              </button>
+              <button type="button" class="filter-pill" data-status="Mới">
+                <span class="status-dot dot-new"></span>
+                <span>Mới</span>
+                <span class="pill-count" id="count-new">0</span>
+              </button>
+              <button type="button" class="filter-pill" data-status="Đang xử lý">
+                <span class="status-dot dot-wip"></span>
+                <span>Đang xử lý</span>
+                <span class="pill-count" id="count-wip">0</span>
+              </button>
+              <button type="button" class="filter-pill" data-status="Đã ghi nhận">
+                <span class="status-dot dot-ack"></span>
+                <span>Đã ghi nhận</span>
+                <span class="pill-count" id="count-ack">0</span>
+              </button>
+              <button type="button" class="filter-pill" data-status="Đã xong">
+                <span class="status-dot dot-done"></span>
+                <span>Đã xong</span>
+                <span class="pill-count" id="count-done">0</span>
+              </button>
             </div>
 
             <div class="toolbar-controls">
@@ -238,18 +290,32 @@
                 <option value="newest">Mới nhất</option>
                 <option value="oldest">Cũ nhất</option>
               </select>
-              <input
-                type="search"
-                id="search-box"
-                placeholder="Tìm mã FB, biệt danh, nội dung..."
-                aria-label="Tìm kiếm"
-              />
-              <button type="button" class="btn-secondary" id="refresh-btn">Làm mới</button>
+              <div class="search-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input
+                  type="search"
+                  id="search-box"
+                  placeholder="Tìm mã FB, biệt danh, nội dung..."
+                  aria-label="Tìm kiếm"
+                />
+              </div>
+              <button type="button" class="btn-secondary" id="refresh-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 4 23 10 17 10" />
+                  <polyline points="1 20 1 14 7 14" />
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                </svg>
+                <span>Làm mới</span>
+              </button>
             </div>
           </div>
 
           <div id="board-status" class="board-status">Đang tải danh sách góp ý...</div>
-          <div id="feedback-list" class="feedback-list"></div>
+
+          <div id="feedback-list" class="surface-list"></div>
 
           <div class="pagination hidden" id="pagination">
             <button type="button" class="btn-secondary" id="prev-page">Trang trước</button>
