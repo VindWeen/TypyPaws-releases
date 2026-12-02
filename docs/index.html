@@ -4,17 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TypyPaws — Góp ý &amp; Theo dõi tiến độ</title>
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./favicon.png" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <div class="page-wrap">
       <header class="hero">
         <div class="brand-row">
-          <div class="brand-badge" aria-hidden="true">🐾</div>
+          <div class="brand-badge">
+            <img src="./favicon.png" alt="TypyPaws" />
+          </div>
           <div>
             <h1>TypyPaws — Góp ý &amp; Báo lỗi</h1>
             <p class="subtitle">
-              Gửi phản hồi trực tiếp cho tác giả &amp; theo dõi trạng thái sửa lỗi theo thời gian thực
+              Gửi phản hồi trực tiếp cho tác giả &amp; theo dõi trạng thái xử lý theo thời gian thực
             </p>
           </div>
         </div>
@@ -24,7 +28,12 @@
           target="_blank"
           rel="noopener noreferrer"
         >
-          Tải bản mới nhất
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Tải bản mới nhất</span>
         </a>
       </header>
 
@@ -57,7 +66,7 @@
 
             <div class="grid-2">
               <label class="field">
-                <span>Biệt danh <small>(không bắt buộc)</small></span>
+                <span class="field-label">Biệt danh <small>(không bắt buộc)</small></span>
                 <input
                   type="text"
                   id="nickname"
@@ -67,13 +76,13 @@
               </label>
 
               <div class="field">
-                <span>Phân loại</span>
+                <span class="field-label">Phân loại</span>
                 <div class="cat-pills">
                   <button type="button" class="cat-pill active" data-cat="Báo lỗi">
-                    Báo lỗi
+                    🐞 Báo lỗi
                   </button>
                   <button type="button" class="cat-pill" data-cat="Góp ý">
-                    Góp ý tính năng
+                    💡 Góp ý tính năng
                   </button>
                 </div>
               </div>
@@ -81,8 +90,8 @@
 
             <label class="field">
               <div class="label-row">
-                <span>Nội dung chi tiết *</span>
-                <small id="char-count">0 / 1500</small>
+                <span class="field-label">Nội dung chi tiết *</span>
+                <small id="char-count" class="char-counter">0 / 1500</small>
               </div>
               <textarea
                 id="content"
@@ -94,29 +103,90 @@
               ></textarea>
             </label>
 
-            <div class="grid-2">
-              <label class="field">
-                <span>Đính kèm ảnh / clip ngắn <small>(Ảnh ≤ 5 MB, Clip ≤ 6 MB)</small></span>
+            <div class="grid-2 media-grid">
+              <div class="field">
+                <span class="field-label">
+                  Đính kèm ảnh / clip ngắn <small>(Ảnh ≤ 5 MB, Clip ≤ 6 MB)</small>
+                </span>
+
                 <input
                   type="file"
                   id="attachment"
+                  class="sr-only-input"
                   accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
                 />
-                <small id="file-info" class="hint-text">
-                  Ảnh/video chỉ gửi riêng cho tác giả qua Drive cá nhân, không hiện công khai.
-                </small>
-              </label>
 
-              <label class="field">
-                <span>Hoặc dán link video dài <small>(Google Drive / YouTube...)</small></span>
+                <div
+                  id="dropzone"
+                  class="dropzone"
+                  role="button"
+                  tabindex="0"
+                  aria-label="Kéo thả hoặc bấm để chọn ảnh hoặc video"
+                >
+                  <div id="dropzone-empty" class="dropzone-empty">
+                    <div class="dropzone-icon" aria-hidden="true">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                      </svg>
+                    </div>
+                    <div class="dropzone-title">Kéo thả ảnh / clip vào đây hoặc bấm để chọn tệp</div>
+                    <div class="dropzone-sub">Hỗ trợ PNG, JPG, WebP, GIF (≤ 5 MB) • MP4, WebM (≤ 6 MB)</div>
+                  </div>
+
+                  <div id="dropzone-selected" class="dropzone-selected hidden">
+                    <img id="dropzone-thumb" class="dropzone-thumb hidden" alt="Xem trước tệp đính kèm" />
+                    <div id="dropzone-video-badge" class="dropzone-video-badge hidden" aria-hidden="true">
+                      🎬
+                    </div>
+                    <div class="dropzone-file-meta">
+                      <div id="dropzone-file-name" class="dropzone-file-name"></div>
+                      <div id="dropzone-file-size" class="dropzone-file-size"></div>
+                    </div>
+                    <button
+                      type="button"
+                      id="dropzone-clear"
+                      class="dropzone-clear-btn"
+                      title="Xóa tệp đã chọn"
+                      aria-label="Xóa tệp đã chọn"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+
+                <div class="callout-note privacy">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                  <span>
+                    <strong>Riêng tư:</strong> Ảnh/video chỉ gửi riêng cho tác giả qua Drive cá nhân, <strong>không hiển thị công khai</strong>.
+                  </span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="media-link" class="field-label">
+                  Hoặc dán link video dài <small>(Google Drive / YouTube / Streamable...)</small>
+                </label>
                 <input
                   type="url"
                   id="media-link"
                   maxlength="300"
                   placeholder="https://..."
                 />
-                <small class="hint-text">Dùng khi clip OBS dài hơn 6 MB.</small>
-              </label>
+                <div class="callout-note obs">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                  </svg>
+                  <span>
+                    <strong>Clip dài / quay OBS?</strong> Khi video vượt quá 6 MB, hãy up lên Drive hoặc YouTube (Không công khai) rồi dán link tại đây.
+                  </span>
+                </div>
+              </div>
             </div>
 
             <div id="submit-alert" class="alert hidden"></div>
@@ -130,6 +200,25 @@
         </section>
 
         <section id="panel-board" class="card hidden">
+          <div class="summary-strip">
+            <div class="stat-card total">
+              <span class="stat-label">Tổng phản hồi</span>
+              <strong class="stat-value" id="stat-total">0</strong>
+            </div>
+            <div class="stat-card new">
+              <span class="stat-label">Mới tiếp nhận</span>
+              <strong class="stat-value" id="stat-new">0</strong>
+            </div>
+            <div class="stat-card wip">
+              <span class="stat-label">Đang xử lý</span>
+              <strong class="stat-value" id="stat-wip">0</strong>
+            </div>
+            <div class="stat-card done">
+              <span class="stat-label">Đã xong</span>
+              <strong class="stat-value" id="stat-done">0</strong>
+            </div>
+          </div>
+
           <div class="board-toolbar">
             <div class="status-pills" id="status-filters">
               <button type="button" class="filter-pill active" data-status="all">Tất cả</button>
@@ -152,7 +241,7 @@
               <input
                 type="search"
                 id="search-box"
-                placeholder="Tìm mã FB, nội dung..."
+                placeholder="Tìm mã FB, biệt danh, nội dung..."
                 aria-label="Tìm kiếm"
               />
               <button type="button" class="btn-secondary" id="refresh-btn">Làm mới</button>

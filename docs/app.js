@@ -10,6 +10,8 @@ let statusFilter = "all";
 let currentPage = 1;
 let allItems = [];
 let hasLoadedBoard = false;
+let selectedFile = null;
+let previewObjectUrl = null;
 
 const el = (id) => document.getElementById(id);
 
@@ -19,6 +21,29 @@ function getAppContextFromUrl() {
   const pet = (params.get("pet") || "").trim();
   if (!v && !pet) return "";
   return [v ? `v${v}` : "", pet].filter(Boolean).join(" • ");
+}
+
+function formatFeedbackDate(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+
+  // Already in dd/MM/yyyy HH:mm
+  if (/^\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}$/.test(s)) {
+    return s.replace(/\s+/, " • ");
+  }
+
+  // Google Sheets Date.toString() e.g. "Thu Dec 03 2026 00:51:00 GMT+0700 (Giờ Đông Dương)"
+  const parsed = new Date(s);
+  if (!Number.isNaN(parsed.getTime())) {
+    const dd = String(parsed.getDate()).padStart(2, "0");
+    const mm = String(parsed.getMonth() + 1).padStart(2, "0");
+    const yyyy = parsed.getFullYear();
+    const hh = String(parsed.getHours()).padStart(2, "0");
+    const min = String(parsed.getMinutes()).padStart(2, "0");
+    return `${dd}/${mm}/${yyyy} • ${hh}:${min}`;
+  }
+
+  return s.length > 26 ? `${s.slice(0, 24)}…` : s;
 }
 
 function showAlert(type, message) {
@@ -31,6 +56,57 @@ function clearAlert() {
   const box = el("submit-alert");
   box.className = "alert hidden";
   box.textContent = "";
+}
+
+function clearSelectedFile() {
+  selectedFile = null;
+  if (previewObjectUrl) {
+    URL.revokeObjectURL(previewObjectUrl);
+    previewObjectUrl = null;
+  }
+  el("attachment").value = "";
+  el("dropzone").classList.remove("has-file");
+  el("dropzone-empty").classList.remove("hidden");
+  el("dropzone-selected").classList.add("hidden");
+  el("dropzone-thumb").classList.add("hidden");
+  el("dropzone-thumb").removeAttribute("src");
+  el("dropzone-video-badge").classList.add("hidden");
+}
+
+function setSelectedFile(file) {
+  clearSelectedFile();
+  if (!file) return;
+
+  const allowedTypes = [
+    "image/png",
+    "image/jpeg",
+    "image/webp",
+    "image/gif",
+    "video/mp4",
+    "video/webm",
+  ];
+  if (allowedTypes.indexOf(file.type) === -1) {
+    showAlert("error", "Định dạng file chưa hỗ trợ. Vui lòng chọn PNG, JPG, WebP, GIF, MP4 hoặc WebM.");
+    return;
+  }
+
+  clearAlert();
+  selectedFile = file;
+  const mb = (file.size / (1024 * 1024)).toFixed(2);
+
+  el("dropzone").classList.add("has-file");
+  el("dropzone-empty").classList.add("hidden");
+  el("dropzone-selected").classList.remove("hidden");
+  el("dropzone-file-name").textContent = file.name;
+  el("dropzone-file-size").textContent = `${mb} MB • ${file.type.startsWith("video/") ? "Video clip" : "Hình ảnh"}`;
+
+  if (file.type.startsWith("image/")) {
+    previewObjectUrl = URL.createObjectURL(file);
+    el("dropzone-thumb").src = previewObjectUrl;
+    el("dropzone-thumb").classList.remove("hidden");
+  } else {
+    el("dropzone-video-badge").classList.remove("hidden");
+  }
 }
 
 function switchTab(tab) {
@@ -110,7 +186,25 @@ function statusBadgeClass(status) {
   return "badge-status-new";
 }
 
+function statusCardClass(status) {
+  if (status === "Đã xong") return "st-done";
+  if (status === "Đang xử lý") return "st-wip";
+  if (status === "Đã ghi nhận") return "st-ack";
+  return "st-new";
+}
+
+function updateSummaryCounts() {
+  el("stat-total").textContent = String(allItems.length);
+  el("stat-new").textContent = String(allItems.filter((i) => i.status === "Mới").length);
+  el("stat-wip").textContent = String(
+    allItems.filter((i) => i.status === "Đang xử lý" || i.status === "Đã ghi nhận").length
+  );
+  el("stat-done").textContent = String(allItems.filter((i) => i.status === "Đã xong").length);
+}
+
 function renderBoard() {
+  updateSummaryCounts();
+
   const catFilter = el("cat-filter").value;
   const sortOrder = el("sort-order").value;
   const query = el("search-box").value.trim().toLowerCase();
@@ -147,7 +241,7 @@ function renderBoard() {
 
   for (const item of pageItems) {
     const card = document.createElement("article");
-    card.className = "fb-item";
+    card.className = `fb-item ${statusCardClass(item.status)}`;
 
     const head = document.createElement("div");
     head.className = "fb-head";
@@ -164,12 +258,13 @@ function renderBoard() {
     stSpan.className = `badge ${statusBadgeClass(item.status)}`;
     stSpan.textContent = item.status;
 
-    const nickSpan = document.createElement("strong");
+    const nickSpan = document.createElement("span");
+    nickSpan.className = "fb-nick";
     nickSpan.textContent = item.nickname || "Ẩn danh";
 
     const dateSpan = document.createElement("span");
     dateSpan.className = "fb-meta";
-    dateSpan.textContent = item.createdAt;
+    dateSpan.textContent = formatFeedbackDate(item.createdAt);
 
     head.append(idSpan, catSpan, stSpan, nickSpan, dateSpan);
     card.appendChild(head);
@@ -250,15 +345,53 @@ document.addEventListener("DOMContentLoaded", () => {
     el("char-count").textContent = `${e.target.value.length} / 1500`;
   });
 
-  el("attachment").addEventListener("change", (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) {
-      el("file-info").textContent =
-        "Ảnh/video chỉ gửi riêng cho tác giả qua Drive cá nhân, không hiện công khai.";
-      return;
+  // Dropzone interactions (click, keyboard Enter/Space, drag & drop, clear)
+  const dropzone = el("dropzone");
+  const fileInput = el("attachment");
+
+  dropzone.addEventListener("click", (e) => {
+    if (e.target.closest("#dropzone-clear")) return;
+    fileInput.click();
+  });
+
+  dropzone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      fileInput.click();
     }
-    const mb = (file.size / (1024 * 1024)).toFixed(2);
-    el("file-info").textContent = `Đã chọn: ${file.name} (${mb} MB)`;
+  });
+
+  fileInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    setSelectedFile(file || null);
+  });
+
+  ["dragenter", "dragover"].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.add("drag-over");
+    });
+  });
+
+  ["dragleave", "drop"].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.remove("drag-over");
+    });
+  });
+
+  dropzone.addEventListener("drop", (e) => {
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) {
+      setSelectedFile(file);
+    }
+  });
+
+  el("dropzone-clear").addEventListener("click", (e) => {
+    e.stopPropagation();
+    clearSelectedFile();
   });
 
   el("feedback-form").addEventListener("submit", async (e) => {
@@ -282,7 +415,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       let attachment = null;
-      const rawFile = el("attachment").files && el("attachment").files[0];
+      const rawFile = selectedFile;
       if (rawFile) {
         const isVideo = rawFile.type.startsWith("video/");
         let fileToSend = rawFile;
@@ -331,8 +464,7 @@ document.addEventListener("DOMContentLoaded", () => {
         showAlert("success", `Đã gửi thành công! Mã theo dõi của bạn là #${data.id}.`);
         el("feedback-form").reset();
         el("char-count").textContent = "0 / 1500";
-        el("file-info").textContent =
-          "Ảnh/video chỉ gửi riêng cho tác giả qua Drive cá nhân, không hiện công khai.";
+        clearSelectedFile();
         hasLoadedBoard = false;
       }
     } catch (_) {
