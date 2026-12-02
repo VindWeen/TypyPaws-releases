@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TypyPaws — Góp ý &amp; Theo dõi tiến độ</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="page-wrap">
+      <header class="hero">
+        <div class="brand-row">
+          <div class="brand-badge" aria-hidden="true">🐾</div>
+          <div>
+            <h1>TypyPaws — Góp ý &amp; Báo lỗi</h1>
+            <p class="subtitle">
+              Gửi phản hồi trực tiếp cho tác giả &amp; theo dõi trạng thái sửa lỗi theo thời gian thực
+            </p>
+          </div>
+        </div>
+        <a
+          class="download-link"
+          href="https://github.com/VindWeen/TypyPaws-releases/releases/latest"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Tải bản mới nhất
+        </a>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tab-btn-submit" data-tab="submit">
+          Gửi góp ý / Báo lỗi
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-board" data-tab="board">
+          Danh sách &amp; Tiến độ
+        </button>
+      </nav>
+
+      <main>
+        <section id="panel-submit" class="card">
+          <div id="app-context-bar" class="context-bar hidden">
+            <span>Ngữ cảnh từ app:</span>
+            <strong id="app-context-text"></strong>
+          </div>
+
+          <form id="feedback-form" novalidate>
+            <input
+              type="text"
+              name="website"
+              id="honeypot"
+              tabindex="-1"
+              autocomplete="off"
+              class="hp-field"
+              aria-hidden="true"
+            />
+
+            <div class="grid-2">
+              <label class="field">
+                <span>Biệt danh <small>(không bắt buộc)</small></span>
+                <input
+                  type="text"
+                  id="nickname"
+                  maxlength="40"
+                  placeholder="Để trống sẽ hiển thị: Ẩn danh"
+                />
+              </label>
+
+              <div class="field">
+                <span>Phân loại</span>
+                <div class="cat-pills">
+                  <button type="button" class="cat-pill active" data-cat="Báo lỗi">
+                    Báo lỗi
+                  </button>
+                  <button type="button" class="cat-pill" data-cat="Góp ý">
+                    Góp ý tính năng
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <label class="field">
+              <div class="label-row">
+                <span>Nội dung chi tiết *</span>
+                <small id="char-count">0 / 1500</small>
+              </div>
+              <textarea
+                id="content"
+                rows="5"
+                minlength="5"
+                maxlength="1500"
+                required
+                placeholder="Mô tả rõ lỗi gặp phải (ở loài nào, cử chỉ nào...) hoặc ý tưởng bạn muốn thêm..."
+              ></textarea>
+            </label>
+
+            <div class="grid-2">
+              <label class="field">
+                <span>Đính kèm ảnh / clip ngắn <small>(Ảnh ≤ 5 MB, Clip ≤ 6 MB)</small></span>
+                <input
+                  type="file"
+                  id="attachment"
+                  accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
+                />
+                <small id="file-info" class="hint-text">
+                  Ảnh/video chỉ gửi riêng cho tác giả qua Drive cá nhân, không hiện công khai.
+                </small>
+              </label>
+
+              <label class="field">
+                <span>Hoặc dán link video dài <small>(Google Drive / YouTube...)</small></span>
+                <input
+                  type="url"
+                  id="media-link"
+                  maxlength="300"
+                  placeholder="https://..."
+                />
+                <small class="hint-text">Dùng khi clip OBS dài hơn 6 MB.</small>
+              </label>
+            </div>
+
+            <div id="submit-alert" class="alert hidden"></div>
+
+            <div class="form-footer">
+              <button type="submit" class="btn-primary" id="submit-btn">
+                Gửi phản hồi
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section id="panel-board" class="card hidden">
+          <div class="board-toolbar">
+            <div class="status-pills" id="status-filters">
+              <button type="button" class="filter-pill active" data-status="all">Tất cả</button>
+              <button type="button" class="filter-pill" data-status="Mới">Mới</button>
+              <button type="button" class="filter-pill" data-status="Đang xử lý">Đang xử lý</button>
+              <button type="button" class="filter-pill" data-status="Đã ghi nhận">Đã ghi nhận</button>
+              <button type="button" class="filter-pill" data-status="Đã xong">Đã xong</button>
+            </div>
+
+            <div class="toolbar-controls">
+              <select id="cat-filter" aria-label="Lọc theo phân loại">
+                <option value="all">Mọi phân loại</option>
+                <option value="Báo lỗi">Báo lỗi</option>
+                <option value="Góp ý">Góp ý</option>
+              </select>
+              <select id="sort-order" aria-label="Sắp xếp">
+                <option value="newest">Mới nhất</option>
+                <option value="oldest">Cũ nhất</option>
+              </select>
+              <input
+                type="search"
+                id="search-box"
+                placeholder="Tìm mã FB, nội dung..."
+                aria-label="Tìm kiếm"
+              />
+              <button type="button" class="btn-secondary" id="refresh-btn">Làm mới</button>
+            </div>
+          </div>
+
+          <div id="board-status" class="board-status">Đang tải danh sách góp ý...</div>
+          <div id="feedback-list" class="feedback-list"></div>
+
+          <div class="pagination hidden" id="pagination">
+            <button type="button" class="btn-secondary" id="prev-page">Trang trước</button>
+            <span id="page-info"></span>
+            <button type="button" class="btn-secondary" id="next-page">Trang sau</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
