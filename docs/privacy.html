@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Policy — TypyPaws</title>
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <style>
+      .policy-card {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .policy-meta {
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        color: var(--ink-subtle);
+      }
+      .policy-section h2 {
+        margin: 0 0 8px;
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .policy-section p,
+      .policy-section li {
+        margin: 0 0 8px;
+        font-size: 14.5px;
+        line-height: 1.65;
+        color: var(--ink-muted);
+      }
+      .policy-section ul {
+        margin: 6px 0 0;
+        padding-left: 20px;
+      }
+      .policy-section strong {
+        color: var(--ink);
+      }
+      .policy-divider {
+        border: none;
+        border-top: 1px dashed var(--border);
+        margin: 4px 0;
+      }
+      .highlight-box {
+        padding: 13px 16px;
+        border-radius: 10px;
+        background: #fffbeb;
+        border: 1px solid #f0d788;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #5c4310;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-wrap">
+      <header class="hero">
+        <div class="brand-row">
+          <div class="brand-badge">
+            <img src="./favicon.png" alt="TypyPaws" />
+          </div>
+          <div>
+            <h1>TypyPaws — Privacy Policy</h1>
+            <p class="subtitle">
+              Local-first desktop pet companion for Windows • Published by Ta Tran Vinh Quang
+            </p>
+          </div>
+        </div>
+        <a class="download-btn" href="./index.html">
+          <span class="download-btn-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </span>
+          <span class="download-btn-text">
+            <span class="download-btn-title">Trang Góp ý &amp; Tải app</span>
+            <span class="download-btn-meta">Quay lại trang chính</span>
+          </span>
+        </a>
+      </header>
+
+      <main>
+        <section class="surface-card policy-card">
+          <div class="policy-meta">
+            Effective Date: December 3, 2026 • App: TypyPaws (TaTranVinhQuang.TypyPaws)
+          </div>
+
+          <div class="highlight-box">
+            <strong>TL;DR:</strong> TypyPaws processes keyboard and mouse events strictly in memory on your PC to animate your desktop pet. <strong>We never log, store, read, or transmit what you type.</strong>
+          </div>
+
+          <div class="policy-section">
+            <h2>1. How Input Hooks Work (Keyboard &amp; Mouse)</h2>
+            <p>
+              TypyPaws uses standard Windows low-level input hooks (<code>WH_KEYBOARD_LL</code> and <code>WH_MOUSE_LL</code>) so your chosen desktop pet can tap keys, follow cursor movement, and trigger playful gestures in real time while you work or game.
+            </p>
+            <ul>
+              <li><strong>Zero Keystroke Logging:</strong> Key press events are immediately mapped to animation states in local RAM and discarded instantly. TypyPaws never builds or saves text buffers, typing history, or usage logs.</li>
+              <li><strong>No Network Transmission of Input:</strong> Your typing and mouse activity never leave your device.</li>
+              <li><strong>Built-in Password Privacy Shield:</strong> Using Windows UI Automation / MSAA focus inspection, whenever focus moves into a password input box, TypyPaws automatically pauses key-label rendering and makes the pet cover its eyes.</li>
+              <li><strong>Anti-Cheat Safe Pause:</strong> Users can unhook keyboard/mouse monitoring at any time via System Tray or Settings, and full-screen exclusive games are detected automatically to reduce background activity.</li>
+            </ul>
+          </div>
+
+          <div class="policy-section">
+            <h2>2. Local Settings &amp; System Clock</h2>
+            <p>
+              Your preferences (selected pet species, breed, colors, scale, desk clock style, and audio volume) are saved locally on your computer at <code>%APPDATA%\com.typypaws.app\settings.json</code>. The optional mini Desk Clock reads your local Windows system clock via <code>GetLocalTime</code> and sends no data online.
+            </p>
+          </div>
+
+          <div class="policy-section">
+            <h2>3. Network Requests &amp; Voluntary Feedback</h2>
+            <ul>
+              <li><strong>Microsoft Store Build:</strong> Packaged MSIX builds receive updates directly through Microsoft Store and make <strong>no background network requests</strong> on their own.</li>
+              <li><strong>Voluntary Feedback Page:</strong> Only if you explicitly click the Feedback button to open our web form and choose to submit a bug report or optional screenshot/clip link, that submission is sent by your browser for developer review.</li>
+            </ul>
+          </div>
+
+          <div class="policy-section">
+            <h2>4. Children's Privacy &amp; Contact</h2>
+            <p>
+              TypyPaws collects no personal data, analytics, telemetry, or advertising identifiers from any user, including children.
+            </p>
+            <p>
+              If you have privacy questions or requests, please contact publisher <strong>Ta Tran Vinh Quang</strong> via the feedback portal at
+              <a class="footer-link" href="./index.html">vindween.github.io/TypyPaws-releases</a>
+              or GitHub Issues at
+              <a class="footer-link" href="https://github.com/VindWeen/TypyPaws-releases/issues" target="_blank" rel="noopener noreferrer">github.com/VindWeen/TypyPaws-releases</a>.
+            </p>
+          </div>
+
+          <hr class="policy-divider" />
+
+          <div class="policy-section">
+            <h2>Tóm tắt Chính sách Quyền riêng tư (Tiếng Việt)</h2>
+            <ul>
+              <li><strong>Không lưu &amp; không gửi phím gõ:</strong> TypyPaws chỉ đọc tín hiệu gõ phím/di chuột cục bộ trên RAM để thú cưng gõ phím và di chuyển theo bạn; tuyệt đối không ghi nhật ký phím (keylog) và không gửi dữ liệu gõ lên mạng.</li>
+              <li><strong>Tự động che mắt ở ô mật khẩu:</strong> Khi con trỏ đặt vào ô nhập mật khẩu, thú cưng tự lấy tay che mắt và tạm ẩn chữ phím bay.</li>
+              <li><strong>Cấu hình lưu nội bộ:</strong> Mọi thiết lập thú cưng và đồng hồ mini được lưu ngay trên máy bạn tại <code>%APPDATA%\com.typypaws.app\settings.json</code>.</li>
+              <li><strong>Bản Microsoft Store không tự tải file ngoài:</strong> Mọi bản cập nhật của bản Store do Microsoft Store tự phân phối.</li>
+            </ul>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
