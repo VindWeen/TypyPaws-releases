@@ -1,5 +1,8 @@
 // Dán URL Web App từ Google Apps Script (kết thúc bằng /exec) vào đây:
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbymkHElR2EcTvVClI9SJ--CCv3auZD1PiV9PlwCqgmmHYdI2v2pR-Xcux7-IP8mIuV7/exec";
+const GITHUB_LATEST_RELEASE_API = "https://api.github.com/repos/VindWeen/TypyPaws-releases/releases/latest";
+const RELEASE_CACHE_KEY = "typypaws_latest_release_v1";
+const RELEASE_CACHE_TTL_MS = 10 * 60 * 1000;
 
 const PAGE_SIZE = 10;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -371,7 +374,120 @@ async function loadFeedbackBoard() {
   }
 }
 
+function readCachedRelease() {
+  try {
+    const raw = sessionStorage.getItem(RELEASE_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.url || typeof parsed.ts !== "number") return null;
+    if (Date.now() - parsed.ts > RELEASE_CACHE_TTL_MS) return null;
+    return parsed;
+  } catch (_) {
+    return null;
+  }
+}
+
+function writeCachedRelease(info) {
+  try {
+    sessionStorage.setItem(RELEASE_CACHE_KEY, JSON.stringify({ ...info, ts: Date.now() }));
+  } catch (_) {
+    // Ignore storage failures in restricted browsing contexts.
+  }
+}
+
+async function fetchLatestInstallerInfo() {
+  const cached = readCachedRelease();
+  if (cached) return cached;
+
+  const res = await fetch(GITHUB_LATEST_RELEASE_API, {
+    headers: { Accept: "application/vnd.github+json" },
+  });
+  if (!res.ok) return null;
+
+  const data = await res.json();
+  const assets = Array.isArray(data && data.assets) ? data.assets : [];
+  const exeAsset =
+    assets.find((a) => a && typeof a.name === "string" && /-setup\.exe$/i.test(a.name)) ||
+    assets.find((a) => a && typeof a.name === "string" && /\.exe$/i.test(a.name));
+
+  if (!exeAsset || !exeAsset.browser_download_url) return null;
+
+  const tag = String(data.tag_name || "").trim();
+  const sizeMb =
+    typeof exeAsset.size === "number" && exeAsset.size > 0
+      ? (exeAsset.size / (1024 * 1024)).toFixed(1)
+      : "";
+
+  const info = {
+    url: exeAsset.browser_download_url,
+    name: exeAsset.name || "",
+    tag,
+    sizeMb,
+  };
+  writeCachedRelease(info);
+  return info;
+}
+
+function initLatestDownloadButton() {
+  const btn = el("download-latest-btn");
+  const metaEl = el("download-latest-meta");
+  if (!btn || !metaEl) return;
+
+  let resolved = null;
+  let metaText = metaEl.textContent || "Windows • Bộ cài .exe";
+  let statusTimer = null;
+
+  const applyResolved = (info) => {
+    if (!info || !info.url) return;
+    resolved = info;
+    btn.href = info.url;
+    btn.removeAttribute("target");
+    btn.setAttribute("download", info.name || "");
+
+    const parts = [info.tag, info.sizeMb ? `${info.sizeMb} MB` : "", ".exe"].filter(Boolean);
+    metaText = parts.join(" • ");
+    metaEl.textContent = metaText;
+  };
+
+  const showStartingStatus = () => {
+    if (statusTimer) clearTimeout(statusTimer);
+    metaEl.textContent = "Đang bắt đầu tải...";
+    statusTimer = setTimeout(() => {
+      metaEl.textContent = metaText;
+      statusTimer = null;
+    }, 2500);
+  };
+
+  const pendingFetch = fetchLatestInstallerInfo()
+    .then((info) => {
+      if (info) applyResolved(info);
+      return info;
+    })
+    .catch(() => null);
+
+  btn.addEventListener("click", async (e) => {
+    if (resolved) {
+      showStartingStatus();
+      return;
+    }
+
+    e.preventDefault();
+    metaEl.textContent = "Đang lấy link tải...";
+    const info = await pendingFetch;
+    if (info && info.url) {
+      applyResolved(info);
+      showStartingStatus();
+      window.location.assign(info.url);
+    } else {
+      metaEl.textContent = metaText;
+      window.open(btn.href, "_blank", "noopener,noreferrer");
+    }
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  initLatestDownloadButton();
+
   const ctx = getAppContextFromUrl();
   if (ctx) {
     el("app-context-bar").classList.remove("hidden");
