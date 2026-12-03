@@ -262,10 +262,36 @@ function renderBoard() {
     el("board-status").textContent = "Không có kết quả nào.";
     const empty = document.createElement("div");
     empty.className = "empty-state";
-    empty.textContent =
+
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "empty-pet-svg");
+    svg.setAttribute("width", "104");
+    svg.setAttribute("height", "70");
+    svg.setAttribute("viewBox", "0 0 104 70");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML =
+      '<ellipse cx="52" cy="61" rx="34" ry="5" fill="#e6dfd0" />' +
+      '<ellipse cx="50" cy="44" rx="28" ry="17" fill="#c4956a" stroke="#22221d" stroke-width="2.4" />' +
+      '<circle cx="67" cy="28" r="3.6" fill="#c4956a" stroke="#22221d" stroke-width="2" />' +
+      '<rect x="52" y="26" width="29" height="22" rx="11" fill="#c4956a" stroke="#22221d" stroke-width="2.4" />' +
+      '<rect x="66" y="34" width="16" height="11" rx="5.5" fill="#8b5e3c" stroke="#22221d" stroke-width="2" />' +
+      '<path d="M58 34 Q61 36.5 64 34" stroke="#22221d" stroke-width="2" stroke-linecap="round" />' +
+      '<path d="M72 37.5 L73.5 38.6 M77.5 37.5 L76 38.6" stroke="#22221d" stroke-width="1.8" stroke-linecap="round" />' +
+      '<ellipse cx="59" cy="39" rx="2.4" ry="1.3" fill="#e88d72" opacity="0.6" />' +
+      '<circle cx="66" cy="20" r="5" fill="#f59e0b" stroke="#22221d" stroke-width="2" />' +
+      '<path d="M66 15 Q70.5 11.5 73 14.5 Q69.5 16.6 66 15 Z" fill="#22c55e" stroke="#22221d" stroke-width="1.5" stroke-linejoin="round" />' +
+      '<path d="M84 19 L89 19 L84 24 L89 24" stroke="#787161" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />' +
+      '<path d="M92 11 L98 11 L92 17 L98 17" stroke="#787161" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />';
+
+    const msg = document.createElement("p");
+    msg.textContent =
       allItems.length === 0
-        ? "Chưa có góp ý nào được ghi nhận. Bạn có thể là người đầu tiên chia sẻ!"
+        ? "Capybara đang ngủ chờ góp ý đầu tiên. Hãy chia sẻ với TypyPaws nhé!"
         : "Chưa có mục nào khớp với bộ lọc hiện tại.";
+
+    empty.append(svg, msg);
     container.appendChild(empty);
     el("pagination").classList.add("hidden");
     return;
@@ -447,6 +473,11 @@ function initLatestDownloadButton() {
     const parts = [info.tag, info.sizeMb ? `${info.sizeMb} MB` : "", ".exe"].filter(Boolean);
     metaText = parts.join(" • ");
     metaEl.textContent = metaText;
+
+    const footerVersion = el("footer-version");
+    if (footerVersion && info.tag) {
+      footerVersion.textContent = info.tag;
+    }
   };
 
   const showStartingStatus = () => {
@@ -485,8 +516,39 @@ function initLatestDownloadButton() {
   });
 }
 
+function initPeekingPets() {
+  const pets = el("peeking-pets");
+  if (!pets) return;
+
+  let nextLeft = true;
+  let tapTimer = null;
+
+  const triggerTap = () => {
+    pets.classList.remove("tap-left", "tap-right");
+    pets.classList.add("is-typing", nextLeft ? "tap-left" : "tap-right");
+    nextLeft = !nextLeft;
+
+    if (tapTimer) clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => {
+      pets.classList.remove("tap-left", "tap-right", "is-typing");
+      tapTimer = null;
+    }, 140);
+  };
+
+  ["content", "nickname"].forEach((id) => {
+    const input = el(id);
+    if (input) input.addEventListener("input", triggerTap);
+  });
+
+  pets.addEventListener("click", () => {
+    triggerTap();
+    setTimeout(triggerTap, 160);
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initLatestDownloadButton();
+  initPeekingPets();
 
   const ctx = getAppContextFromUrl();
   if (ctx) {

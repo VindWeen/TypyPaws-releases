@@ -28,11 +28,63 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   font-size: 15px;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(30, 28, 24, 0.065) 1px, transparent 1px);
+  background-size: 22px 22px;
   color: var(--ink);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+.bg-paws {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-paw {
+  position: absolute;
+  color: #22221d;
+  opacity: 0.045;
+}
+
+.bg-paw-1 {
+  top: 14%;
+  left: 4%;
+  transform: rotate(-18deg);
+}
+
+.bg-paw-2 {
+  top: 60%;
+  left: 6%;
+  transform: rotate(14deg);
+}
+
+.bg-paw-3 {
+  top: 20%;
+  right: 4.5%;
+  transform: rotate(22deg);
+}
+
+.bg-paw-4 {
+  top: 52%;
+  right: 7%;
+  transform: rotate(-15deg);
+}
+
+.bg-paw-5 {
+  top: 80%;
+  right: 3.5%;
+  transform: rotate(10deg);
+}
+
+@media (max-width: 1160px) {
+  .bg-paws {
+    display: none;
+  }
 }
 
 button,
@@ -48,9 +100,11 @@ select {
 }
 
 .page-wrap {
+  position: relative;
+  z-index: 1;
   max-width: 880px;
   margin: 0 auto;
-  padding: 28px 20px 64px;
+  padding: 28px 20px 52px;
 }
 
 /* Header */
@@ -108,30 +162,32 @@ select {
   align-items: center;
   gap: 11px;
   text-decoration: none;
-  padding: 8px 14px 8px 9px;
+  padding: 8px 15px 8px 10px;
   border-radius: 12px;
-  background: var(--ink);
-  border: 1px solid #141310;
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(30, 28, 24, 0.14);
-  transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  background: var(--accent);
+  border: 1.5px solid #22221d;
+  color: var(--ink);
+  box-shadow: 0 3px 0 #22221d;
+  transition: background 150ms ease, transform 120ms ease, box-shadow 120ms ease;
 }
 
 .download-btn:hover {
-  background: #2b2822;
+  background: var(--accent-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(30, 28, 24, 0.2);
+  box-shadow: 0 4px 0 #22221d;
 }
 
 .download-btn:active {
-  transform: translateY(0);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #22221d;
 }
 
 .download-btn-icon {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: var(--accent);
+  background: #fff9e6;
+  border: 1.5px solid #22221d;
   color: var(--ink);
   display: flex;
   align-items: center;
@@ -140,7 +196,7 @@ select {
 }
 
 .download-btn-icon .dl-arrow {
-  transition: transform 160ms ease;
+  transition: transform 150ms ease;
 }
 
 .download-btn:hover .download-btn-icon .dl-arrow {
@@ -156,25 +212,33 @@ select {
 .download-btn-title {
   font-size: 13.5px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .download-btn-meta {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 11.5px;
-  font-weight: 500;
-  color: #cbc4b5;
+  font-weight: 600;
+  color: #5c4b23;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .download-btn,
-  .download-btn-icon .dl-arrow {
+  .download-btn-icon .dl-arrow,
+  .peeking-pets .pet-paw,
+  .peeking-pets .pet-head,
+  .species-chip {
     transition: none;
   }
 
   .download-btn:hover,
-  .download-btn:hover .download-btn-icon .dl-arrow {
+  .download-btn:active,
+  .download-btn:hover .download-btn-icon .dl-arrow,
+  .peeking-pets.tap-left .pet-paw-left,
+  .peeking-pets.tap-right .pet-paw-right,
+  .peeking-pets.is-typing .pet-head,
+  .species-chip:hover {
     transform: none;
   }
 }
@@ -261,6 +325,61 @@ select {
   border-radius: 14px;
   padding: 24px 26px;
   box-shadow: 0 2px 10px rgba(30, 28, 24, 0.04);
+}
+
+.surface-card-has-pets {
+  position: relative;
+  margin-top: 26px;
+}
+
+.peeking-pets {
+  position: absolute;
+  bottom: 100%;
+  margin-bottom: -7px;
+  right: 24px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  z-index: 2;
+}
+
+.peeking-pet-svg {
+  display: block;
+}
+
+.peeking-pets .pet-paw {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform 90ms ease;
+}
+
+.peeking-pets .pet-head {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform 90ms ease;
+}
+
+.peeking-pets.tap-left .pet-paw-left,
+.peeking-pets.tap-right .pet-paw-right {
+  transform: translateY(3px) scaleY(0.84);
+}
+
+.peeking-pets.is-typing .pet-head {
+  transform: translateY(1px);
+}
+
+@media (max-width: 560px) {
+  .surface-card-has-pets {
+    margin-top: 20px;
+  }
+
+  .peeking-pets {
+    right: 14px;
+    transform: scale(0.84);
+    transform-origin: right bottom;
+  }
 }
 
 @media (max-width: 640px) {
@@ -920,9 +1039,21 @@ textarea {
 
 .empty-state {
   padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   text-align: center;
   color: var(--ink-muted);
   font-size: 14.5px;
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.empty-pet-svg {
+  display: block;
 }
 
 .pagination {
@@ -933,4 +1064,81 @@ textarea {
   margin-top: 6px;
   font-size: 13.5px;
   font-weight: 600;
+}
+
+/* Footer with 10 Species Avatars */
+.site-footer {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.species-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.species-chip {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.species-chip:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-border);
+}
+
+.species-chip img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-subtle);
+}
+
+.footer-meta strong {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.footer-sep {
+  color: #c8c1b0;
+}
+
+.footer-link {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 140ms ease, color 140ms ease;
+}
+
+.footer-link:hover {
+  color: var(--focus);
+  text-decoration-color: var(--focus);
 }
