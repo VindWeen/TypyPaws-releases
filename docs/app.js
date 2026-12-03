@@ -1,7 +1,7 @@
 // Dán URL Web App từ Google Apps Script (kết thúc bằng /exec) vào đây:
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbymkHElR2EcTvVClI9SJ--CCv3auZD1PiV9PlwCqgmmHYdI2v2pR-Xcux7-IP8mIuV7/exec";
-const GITHUB_LATEST_RELEASE_API = "https://api.github.com/repos/VindWeen/TypyPaws-releases/releases/latest";
-const RELEASE_CACHE_KEY = "typypaws_latest_release_v1";
+const GITHUB_RELEASES_API = "https://api.github.com/repos/VindWeen/TypyPaws-releases/releases?per_page=100";
+const RELEASE_CACHE_KEY = "typypaws_latest_release_v2";
 const RELEASE_CACHE_TTL_MS = 10 * 60 * 1000;
 
 const PAGE_SIZE = 10;
@@ -421,34 +421,63 @@ function writeCachedRelease(info) {
   }
 }
 
+function pickExeAsset(release) {
+  const assets = Array.isArray(release && release.assets) ? release.assets : [];
+  return (
+    assets.find((a) => a && typeof a.name === "string" && /-setup\.exe$/i.test(a.name)) ||
+    assets.find((a) => a && typeof a.name === "string" && /\.exe$/i.test(a.name)) ||
+    null
+  );
+}
+
+function sumExeDownloads(release) {
+  const assets = Array.isArray(release && release.assets) ? release.assets : [];
+  return assets.reduce((sum, a) => {
+    if (a && typeof a.name === "string" && /\.exe$/i.test(a.name) && typeof a.download_count === "number") {
+      return sum + a.download_count;
+    }
+    return sum;
+  }, 0);
+}
+
 async function fetchLatestInstallerInfo() {
   const cached = readCachedRelease();
   if (cached) return cached;
 
-  const res = await fetch(GITHUB_LATEST_RELEASE_API, {
+  const res = await fetch(GITHUB_RELEASES_API, {
     headers: { Accept: "application/vnd.github+json" },
   });
   if (!res.ok) return null;
 
   const data = await res.json();
-  const assets = Array.isArray(data && data.assets) ? data.assets : [];
-  const exeAsset =
-    assets.find((a) => a && typeof a.name === "string" && /-setup\.exe$/i.test(a.name)) ||
-    assets.find((a) => a && typeof a.name === "string" && /\.exe$/i.test(a.name));
+  if (!Array.isArray(data)) return null;
 
+  const releases = data.filter((r) => r && !r.draft);
+  const totalDownloads = releases.reduce((sum, r) => sum + sumExeDownloads(r), 0);
+
+  const latestRelease =
+    releases.find((r) => !r.prerelease && pickExeAsset(r)) ||
+    releases.find((r) => pickExeAsset(r));
+
+  if (!latestRelease) return null;
+
+  const exeAsset = pickExeAsset(latestRelease);
   if (!exeAsset || !exeAsset.browser_download_url) return null;
 
-  const tag = String(data.tag_name || "").trim();
+  const tag = String(latestRelease.tag_name || "").trim();
   const sizeMb =
     typeof exeAsset.size === "number" && exeAsset.size > 0
       ? (exeAsset.size / (1024 * 1024)).toFixed(1)
       : "";
+  const latestDownloads = sumExeDownloads(latestRelease);
 
   const info = {
     url: exeAsset.browser_download_url,
     name: exeAsset.name || "",
     tag,
     sizeMb,
+    totalDownloads,
+    latestDownloads,
   };
   writeCachedRelease(info);
   return info;
@@ -470,9 +499,23 @@ function initLatestDownloadButton() {
     btn.removeAttribute("target");
     btn.setAttribute("download", info.name || "");
 
-    const parts = [info.tag, info.sizeMb ? `${info.sizeMb} MB` : "", ".exe"].filter(Boolean);
+    const hasDownloads = typeof info.totalDownloads === "number" && Number.isFinite(info.totalDownloads);
+    const parts = [
+      info.tag,
+      info.sizeMb ? `${info.sizeMb} MB` : "",
+      hasDownloads ? `${info.totalDownloads.toLocaleString("vi-VN")} lượt tải` : ".exe",
+    ].filter(Boolean);
     metaText = parts.join(" • ");
     metaEl.textContent = metaText;
+
+    if (hasDownloads) {
+      const totalText = info.totalDownloads.toLocaleString("vi-VN");
+      const hasLatest = typeof info.latestDownloads === "number" && Number.isFinite(info.latestDownloads);
+      btn.title =
+        hasLatest && info.tag
+          ? `Tổng mọi phiên bản: ${totalText} lượt tải (${info.tag}: ${info.latestDownloads.toLocaleString("vi-VN")} lượt)`
+          : `Tổng lượt tải: ${totalText} lượt`;
+    }
 
     const footerVersion = el("footer-version");
     if (footerVersion && info.tag) {
