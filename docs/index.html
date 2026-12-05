@@ -66,25 +66,47 @@
             </p>
           </div>
         </div>
-        <a
-          id="download-latest-btn"
-          class="download-btn"
-          href="https://github.com/VindWeen/TypyPaws-releases/releases/latest"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span class="download-btn-icon" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline class="dl-arrow" points="7 10 12 15 17 10" />
-              <line class="dl-arrow" x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-          </span>
-          <span class="download-btn-text">
-            <span class="download-btn-title">Tải bản mới nhất</span>
-            <span id="download-latest-meta" class="download-btn-meta">Windows • Bộ cài .exe</span>
-          </span>
-        </a>
+        <div class="hero-actions">
+          <a
+            id="download-store-btn"
+            class="download-btn download-btn-store"
+            href="https://apps.microsoft.com/detail/9PCS5C9L1K2R?hl=en-us&gl=VN&ocid=pdpshare"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="download-btn-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24">
+                <rect x="2" y="2" width="9" height="9" rx="1.2" fill="#F25022" />
+                <rect x="13" y="2" width="9" height="9" rx="1.2" fill="#7FBA00" />
+                <rect x="2" y="13" width="9" height="9" rx="1.2" fill="#00A4EF" />
+                <rect x="13" y="13" width="9" height="9" rx="1.2" fill="#FFB900" />
+              </svg>
+            </span>
+            <span class="download-btn-text">
+              <span class="download-btn-title">Microsoft Store</span>
+              <span class="download-btn-meta">Windows • 1-click</span>
+            </span>
+          </a>
+          <a
+            id="download-latest-btn"
+            class="download-btn"
+            href="https://github.com/VindWeen/TypyPaws-releases/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="download-btn-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline class="dl-arrow" points="7 10 12 15 17 10" />
+                <line class="dl-arrow" x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+            </span>
+            <span class="download-btn-text">
+              <span class="download-btn-title">Bản .exe</span>
+              <span id="download-latest-meta" class="download-btn-meta">GitHub • .exe</span>
+            </span>
+          </a>
+        </div>
       </header>
 
       <nav class="nav-tabs" role="tablist">
@@ -351,29 +373,33 @@
         <section id="panel-board" class="board-shell hidden">
           <div class="board-controls-bar">
             <div class="status-pills" id="status-filters">
-              <button type="button" class="filter-pill active" data-status="all">
-                <span>Tất cả</span>
-                <span class="pill-count" id="count-all">0</span>
+              <button type="button" class="filter-pill active" data-status="open">
+                <span>Đang mở</span>
+                <span class="pill-count" id="count-open">0</span>
               </button>
               <button type="button" class="filter-pill" data-status="Mới">
                 <span class="status-dot dot-new"></span>
                 <span>Mới</span>
                 <span class="pill-count" id="count-new">0</span>
               </button>
-              <button type="button" class="filter-pill" data-status="Đang xử lý">
-                <span class="status-dot dot-wip"></span>
-                <span>Đang xử lý</span>
-                <span class="pill-count" id="count-wip">0</span>
-              </button>
               <button type="button" class="filter-pill" data-status="Đã ghi nhận">
                 <span class="status-dot dot-ack"></span>
                 <span>Đã ghi nhận</span>
                 <span class="pill-count" id="count-ack">0</span>
               </button>
+              <button type="button" class="filter-pill" data-status="Đang xử lý">
+                <span class="status-dot dot-wip"></span>
+                <span>Đang xử lý</span>
+                <span class="pill-count" id="count-wip">0</span>
+              </button>
               <button type="button" class="filter-pill" data-status="Đã xong">
                 <span class="status-dot dot-done"></span>
                 <span>Đã xong</span>
                 <span class="pill-count" id="count-done">0</span>
+              </button>
+              <button type="button" class="filter-pill" data-status="all">
+                <span>Tất cả</span>
+                <span class="pill-count" id="count-all">0</span>
               </button>
             </div>
 

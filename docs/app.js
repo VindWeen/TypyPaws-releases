@@ -9,7 +9,7 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 6 * 1024 * 1024;
 
 let selectedCategory = "Báo lỗi";
-let statusFilter = "all";
+let statusFilter = "open";
 let currentPage = 1;
 let allItems = [];
 let hasLoadedBoard = false;
@@ -189,8 +189,13 @@ function statusDotClass(status) {
   return "dot-new";
 }
 
+function isOpenStatus(status) {
+  return status !== "Đã xong";
+}
+
 function updateFilterCounts() {
   const counts = {
+    open: 0,
     all: allItems.length,
     new: 0,
     wip: 0,
@@ -198,11 +203,14 @@ function updateFilterCounts() {
     done: 0,
   };
   for (const item of allItems) {
+    if (isOpenStatus(item.status)) counts.open++;
     if (item.status === "Mới") counts.new++;
     else if (item.status === "Đang xử lý") counts.wip++;
     else if (item.status === "Đã ghi nhận") counts.ack++;
     else if (item.status === "Đã xong") counts.done++;
   }
+  const openEl = el("count-open");
+  if (openEl) openEl.textContent = String(counts.open);
   el("count-all").textContent = String(counts.all);
   el("count-new").textContent = String(counts.new);
   el("count-wip").textContent = String(counts.wip);
@@ -237,7 +245,8 @@ function renderBoard() {
   const query = el("search-box").value.trim().toLowerCase();
 
   let list = allItems.filter((item) => {
-    if (statusFilter !== "all" && item.status !== statusFilter) return false;
+    if (statusFilter === "open" && !isOpenStatus(item.status)) return false;
+    if (statusFilter !== "all" && statusFilter !== "open" && item.status !== statusFilter) return false;
     if (catFilter !== "all" && item.category !== catFilter) return false;
     if (query) {
       const hay = `${item.id} ${item.nickname} ${item.content} ${item.devReply}`.toLowerCase();
@@ -387,7 +396,19 @@ async function loadFeedbackBoard() {
       el("feedback-list").textContent = "";
       return;
     }
+    const isFirstLoad = !hasLoadedBoard;
     allItems = Array.isArray(data.items) ? data.items : [];
+    if (
+      isFirstLoad &&
+      statusFilter === "open" &&
+      allItems.length > 0 &&
+      !allItems.some((item) => isOpenStatus(item.status))
+    ) {
+      statusFilter = "all";
+      document.querySelectorAll(".filter-pill").forEach((b) => {
+        b.classList.toggle("active", b.dataset.status === "all");
+      });
+    }
     hasLoadedBoard = true;
     renderBoard();
   } catch (_) {

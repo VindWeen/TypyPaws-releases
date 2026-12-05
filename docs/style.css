@@ -121,6 +121,8 @@ select {
   display: flex;
   align-items: center;
   gap: 13px;
+  flex: 1 1 280px;
+  min-width: 0;
 }
 
 .brand-badge {
@@ -157,6 +159,13 @@ select {
   color: var(--ink-muted);
 }
 
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
 .download-btn {
   display: inline-flex;
   align-items: center;
@@ -180,6 +189,40 @@ select {
 .download-btn:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 #22221d;
+}
+
+.download-btn-store {
+  background: #ffffff;
+}
+
+.download-btn-store:hover {
+  background: #f8f7f3;
+}
+
+.download-btn-store .download-btn-icon {
+  background: #f4f1e8;
+}
+
+.download-btn-store .download-btn-meta {
+  color: #5e5b52;
+}
+
+@media (max-width: 760px) {
+  .hero-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hero-actions .download-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-actions {
+    grid-template-columns: 1fr;
+  }
 }
 
 .download-btn-icon {
