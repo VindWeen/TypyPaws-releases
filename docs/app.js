@@ -306,10 +306,6 @@ function renderBoard() {
     const head = document.createElement("div");
     head.className = "fb-head";
 
-    const idSpan = document.createElement("span");
-    idSpan.className = "fb-id";
-    idSpan.textContent = `#${item.id}`;
-
     const catSpan = document.createElement("span");
     catSpan.className = `fb-cat ${item.category === "Báo lỗi" ? "cat-bug" : "cat-idea"}`;
     catSpan.textContent = item.category;
@@ -330,7 +326,7 @@ function renderBoard() {
     dateSpan.className = "fb-date";
     dateSpan.textContent = formatFeedbackDate(item.createdAt);
 
-    head.append(idSpan, catSpan, statusBadge, nickSpan, dateSpan);
+    head.append(catSpan, statusBadge, nickSpan, dateSpan);
     row.appendChild(head);
 
     const bodyP = document.createElement("p");
