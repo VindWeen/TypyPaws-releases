@@ -3,6 +3,7 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbymkHElR2EcTvVC
 const GITHUB_RELEASES_API = "https://api.github.com/repos/VindWeen/TypyPaws-releases/releases?per_page=100";
 const RELEASE_CACHE_KEY = "typypaws_latest_release_v2";
 const RELEASE_CACHE_TTL_MS = 10 * 60 * 1000;
+const LANG_STORAGE_KEY = "typypaws_web_lang";
 
 const PAGE_SIZE = 10;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -15,6 +16,270 @@ let allItems = [];
 let hasLoadedBoard = false;
 let selectedFile = null;
 let previewObjectUrl = null;
+let resolvedDownloadInfo = null;
+let downloadMetaDefault = "GitHub • .exe";
+
+const I18N = {
+  vi: {
+    pageTitle: "TypyPaws — Góp ý & Theo dõi tiến độ",
+    heroTitle: "TypyPaws — Góp ý & Báo lỗi",
+    heroSubtitle: "Gửi phản hồi trực tiếp cho tác giả và theo dõi tiến độ xử lý từng mục",
+    storeMeta: "Windows • 1-click",
+    itchMeta: "Portable • .zip",
+    exeTitle: "Bản .exe",
+    tabSubmit: "Gửi góp ý / Báo lỗi",
+    tabBoard: "Danh sách & Tiến độ",
+    peekingPetsTitle: "Mèo & Capybara đang hóng bạn gõ phím",
+    appContextLabel: "Ngữ cảnh từ app:",
+    nicknameLabel: 'Biệt danh <span class="label-optional">(không bắt buộc)</span>',
+    nicknamePlaceholder: "Để trống sẽ hiển thị: Ẩn danh",
+    categoryLabel: "Phân loại",
+    catBug: "Báo lỗi",
+    catIdea: "Góp ý tính năng",
+    catIdeaOpt: "Góp ý",
+    catAll: "Mọi phân loại",
+    contentLabel: "Nội dung chi tiết *",
+    contentPlaceholder: "Mô tả rõ lỗi gặp phải (ở loài nào, cử chỉ nào...) hoặc ý tưởng bạn muốn thêm...",
+    attachmentLabel: 'Đính kèm ảnh / clip ngắn <span class="label-optional">(Ảnh ≤ 5 MB, Clip ≤ 6 MB)</span>',
+    dropzoneTitle: "Kéo thả ảnh / clip vào đây hoặc bấm để chọn tệp",
+    dropzoneClear: "Xóa tệp đã chọn",
+    attachmentPrivacyNote:
+      "Ảnh và clip đính kèm chỉ gửi riêng tới Google Drive cá nhân của tác giả để kiểm tra lỗi, <strong>không hiển thị công khai</strong> trên trang này.",
+    mediaLinkLabel: 'Hoặc dán link ảnh / video <span class="label-optional">(Google Drive / YouTube...)</span>',
+    mediaLinkNote:
+      "Nếu muốn gửi nhiều ảnh, ảnh chất lượng cao hoặc clip quay màn hình dài hơn 6 MB, hãy tải lên Google Drive (bật <strong>Bất kỳ ai có đường liên kết đều xem được</strong>) hoặc YouTube (chế độ <strong>Unlisted</strong> — chỉ người có link mới xem được) rồi dán link tại đây.",
+    submitBtn: "Gửi phản hồi",
+    sendingBtn: "Đang gửi...",
+    filterOpen: "Đang mở",
+    statusNew: "Mới",
+    statusAck: "Đã ghi nhận",
+    statusWip: "Đang xử lý",
+    statusDone: "Đã xong",
+    filterAll: "Tất cả",
+    sortNewest: "Mới nhất",
+    sortOldest: "Cũ nhất",
+    searchPlaceholder: "Tìm biệt danh, nội dung...",
+    refreshBtn: "Làm mới",
+    boardLoading: "Đang tải danh sách góp ý...",
+    prevPage: "Trang trước",
+    nextPage: "Trang sau",
+    footerTagline: "11 loài thú cưng gõ phím trên Windows",
+    footerReleases: "Xem lịch sử cập nhật (Release Notes)",
+    footerPrivacy: "Chính sách quyền riêng tư",
+    unsupportedFile: "Định dạng file chưa hỗ trợ. Vui lòng chọn PNG, JPG, WebP, GIF, MP4 hoặc WebM.",
+    videoBadge: "Video clip",
+    imageBadge: "Hình ảnh",
+    fileReadErr: "Không đọc được file đính kèm.",
+    noResults: "Không có kết quả nào.",
+    emptyWait: "Capybara đang ngủ chờ góp ý đầu tiên. Hãy chia sẻ với TypyPaws nhé!",
+    emptyFilter: "Chưa có mục nào khớp với bộ lọc hiện tại.",
+    showingCount: (n) => `Hiển thị ${n} phản hồi`,
+    anonymous: "Ẩn danh",
+    devReplyAuthor: "TypyPaws phản hồi",
+    pageInfo: (cur, total) => `Trang ${cur} / ${total}`,
+    missingScriptUrl: "Chưa cấu hình APPS_SCRIPT_URL trong app.js.",
+    loadErr: "Không tải được dữ liệu.",
+    connErr: "Lỗi kết nối khi tải danh sách góp ý.",
+    minCharsErr: "Vui lòng nhập nội dung ít nhất 5 ký tự.",
+    videoTooBigErr: "Clip vượt quá 6 MB. Hãy tải lên Drive/YouTube (Unlisted) rồi dán link vào ô bên cạnh nhé.",
+    imgTooBigErr: "Ảnh sau khi nén vẫn vượt quá 5 MB.",
+    submitFailErr: "Gửi thất bại, vui lòng thử lại.",
+    submitSuccess: (id) => `Đã gửi thành công! Mã theo dõi của bạn là #${id}.`,
+    submitConnErr: "Không thể kết nối tới máy chủ góp ý. Vui lòng thử lại sau.",
+    downloadsWord: "lượt tải",
+    dlStarting: "Đang bắt đầu tải...",
+    dlFetching: "Đang lấy link tải...",
+    dlTooltipAll: (total) => `Tổng lượt tải: ${total} lượt`,
+    dlTooltipLatest: (total, tag, latest) => `Tổng mọi phiên bản: ${total} lượt tải (${tag}: ${latest} lượt)`,
+  },
+  en: {
+    pageTitle: "TypyPaws — Feedback & Progress Board",
+    heroTitle: "TypyPaws — Feedback & Bug Reports",
+    heroSubtitle: "Send feedback directly to the creator and track progress on every item",
+    storeMeta: "Windows • 1-click",
+    itchMeta: "Portable • .zip",
+    exeTitle: "Installer .exe",
+    tabSubmit: "Submit Feedback / Bug",
+    tabBoard: "Progress Board",
+    peekingPetsTitle: "Cat & Capybara are watching you type",
+    appContextLabel: "From app:",
+    nicknameLabel: 'Nickname <span class="label-optional">(optional)</span>',
+    nicknamePlaceholder: "Leave blank to post as Anonymous",
+    categoryLabel: "Category",
+    catBug: "Bug Report",
+    catIdea: "Feature Idea",
+    catIdeaOpt: "Feature Idea",
+    catAll: "All categories",
+    contentLabel: "Details *",
+    contentPlaceholder: "Describe the bug (which pet, which action...) or share an idea you'd love to see...",
+    attachmentLabel: 'Attach image / short clip <span class="label-optional">(Image ≤ 5 MB, Clip ≤ 6 MB)</span>',
+    dropzoneTitle: "Drag & drop an image / clip here or click to choose a file",
+    dropzoneClear: "Remove selected file",
+    attachmentPrivacyNote:
+      "Attached images and clips are sent privately to the creator's Google Drive for debugging and are <strong>never shown publicly</strong> here.",
+    mediaLinkLabel: 'Or paste an image / video link <span class="label-optional">(Google Drive / YouTube...)</span>',
+    mediaLinkNote:
+      "To share multiple screenshots or clips over 6 MB, upload to Google Drive (set to <strong>Anyone with the link</strong>) or YouTube (<strong>Unlisted</strong>) and paste the link here.",
+    submitBtn: "Submit Feedback",
+    sendingBtn: "Sending...",
+    filterOpen: "Open",
+    statusNew: "New",
+    statusAck: "Acknowledged",
+    statusWip: "In Progress",
+    statusDone: "Done",
+    filterAll: "All",
+    sortNewest: "Newest",
+    sortOldest: "Oldest",
+    searchPlaceholder: "Search nickname or text...",
+    refreshBtn: "Refresh",
+    boardLoading: "Loading feedback board...",
+    prevPage: "Previous",
+    nextPage: "Next",
+    footerTagline: "11 cute desktop pets typing with you on Windows",
+    footerReleases: "Release Notes",
+    footerPrivacy: "Privacy Policy",
+    unsupportedFile: "Unsupported file format. Please choose PNG, JPG, WebP, GIF, MP4, or WebM.",
+    videoBadge: "Video clip",
+    imageBadge: "Image",
+    fileReadErr: "Could not read the attached file.",
+    noResults: "No matching items.",
+    emptyWait: "Capybara is napping while waiting for the first feedback. Share your thoughts with TypyPaws!",
+    emptyFilter: "No items match the current filter.",
+    showingCount: (n) => `Showing ${n} ${n === 1 ? "item" : "items"}`,
+    anonymous: "Anonymous",
+    devReplyAuthor: "TypyPaws Reply",
+    pageInfo: (cur, total) => `Page ${cur} / ${total}`,
+    missingScriptUrl: "APPS_SCRIPT_URL is not configured in app.js.",
+    loadErr: "Failed to load feedback items.",
+    connErr: "Connection error while loading the feedback board.",
+    minCharsErr: "Please enter at least 5 characters.",
+    videoTooBigErr: "Clip exceeds 6 MB. Please upload to Google Drive or Unlisted YouTube and paste the link instead.",
+    imgTooBigErr: "Compressed image still exceeds 5 MB.",
+    submitFailErr: "Submission failed. Please try again.",
+    submitSuccess: (id) => `Sent successfully! Your tracking ID is #${id}.`,
+    submitConnErr: "Could not connect to the feedback server. Please try again later.",
+    downloadsWord: "downloads",
+    dlStarting: "Starting download...",
+    dlFetching: "Fetching link...",
+    dlTooltipAll: (total) => `Total downloads: ${total}`,
+    dlTooltipLatest: (total, tag, latest) => `Total across all versions: ${total} downloads (${tag}: ${latest})`,
+  },
+};
+
+function detectInitialLang() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const q = (params.get("lang") || "").trim().toLowerCase();
+    if (q === "en" || q === "vi") return q;
+  } catch (_) {}
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === "en" || saved === "vi") return saved;
+  } catch (_) {}
+  const nav = (navigator.language || (navigator.languages && navigator.languages[0]) || "en").toLowerCase();
+  return nav.startsWith("vi") ? "vi" : "en";
+}
+
+let currentLang = detectInitialLang();
+const t = () => I18N[currentLang] || I18N.vi;
+
+function translateCategory(cat) {
+  if (currentLang === "vi") return cat;
+  if (cat === "Báo lỗi") return t().catBug;
+  if (cat === "Góp ý") return t().catIdea;
+  return cat;
+}
+
+function translateStatus(status) {
+  if (currentLang === "vi") return status;
+  if (status === "Mới") return t().statusNew;
+  if (status === "Đã ghi nhận") return t().statusAck;
+  if (status === "Đang xử lý") return t().statusWip;
+  if (status === "Đã xong") return t().statusDone;
+  return status;
+}
+
+function applyDownloadMeta() {
+  const btn = el("download-latest-btn");
+  const metaEl = el("download-latest-meta");
+  if (!btn || !metaEl || !resolvedDownloadInfo) return;
+  const info = resolvedDownloadInfo;
+  const locale = currentLang === "vi" ? "vi-VN" : "en-US";
+  const hasDownloads = typeof info.totalDownloads === "number" && Number.isFinite(info.totalDownloads);
+  const parts = [
+    info.tag,
+    hasDownloads ? `${info.totalDownloads.toLocaleString(locale)} ${t().downloadsWord}` : ".exe",
+  ].filter(Boolean);
+  downloadMetaDefault = parts.join(" • ");
+  metaEl.textContent = downloadMetaDefault;
+
+  if (hasDownloads) {
+    const totalText = info.totalDownloads.toLocaleString(locale);
+    const hasLatest = typeof info.latestDownloads === "number" && Number.isFinite(info.latestDownloads);
+    btn.title =
+      hasLatest && info.tag
+        ? t().dlTooltipLatest(totalText, info.tag, info.latestDownloads.toLocaleString(locale))
+        : t().dlTooltipAll(totalText);
+  }
+}
+
+function applyLanguage() {
+  const dict = t();
+  document.documentElement.lang = currentLang;
+  document.title = dict.pageTitle;
+
+  document.querySelectorAll("[data-i18n]").forEach((node) => {
+    const key = node.getAttribute("data-i18n");
+    if (key && typeof dict[key] === "string") {
+      node.textContent = dict[key];
+    }
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach((node) => {
+    const key = node.getAttribute("data-i18n-html");
+    if (key && typeof dict[key] === "string") {
+      node.innerHTML = dict[key];
+    }
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+    const key = node.getAttribute("data-i18n-placeholder");
+    if (key && typeof dict[key] === "string") {
+      node.setAttribute("placeholder", dict[key]);
+    }
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach((node) => {
+    const key = node.getAttribute("data-i18n-title");
+    if (key && typeof dict[key] === "string") {
+      node.setAttribute("title", dict[key]);
+    }
+  });
+
+  document.querySelectorAll(".lang-switch-btn").forEach((btn) => {
+    const active = btn.dataset.lang === currentLang;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+
+  if (selectedFile) {
+    const mb = (selectedFile.size / (1024 * 1024)).toFixed(2);
+    el("dropzone-file-size").textContent = `${mb} MB • ${
+      selectedFile.type.startsWith("video/") ? dict.videoBadge : dict.imageBadge
+    }`;
+  }
+
+  applyDownloadMeta();
+  if (hasLoadedBoard) {
+    renderBoard();
+  }
+}
+
+function setLanguage(lang) {
+  if (lang !== "en" && lang !== "vi") return;
+  currentLang = lang;
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
+  } catch (_) {}
+  applyLanguage();
+}
 
 const el = (id) => document.getElementById(id);
 
@@ -87,7 +352,7 @@ function setSelectedFile(file) {
     "video/webm",
   ];
   if (allowedTypes.indexOf(file.type) === -1) {
-    showAlert("error", "Định dạng file chưa hỗ trợ. Vui lòng chọn PNG, JPG, WebP, GIF, MP4 hoặc WebM.");
+    showAlert("error", t().unsupportedFile);
     return;
   }
 
@@ -99,7 +364,7 @@ function setSelectedFile(file) {
   el("dropzone-empty").classList.add("hidden");
   el("dropzone-selected").classList.remove("hidden");
   el("dropzone-file-name").textContent = file.name;
-  el("dropzone-file-size").textContent = `${mb} MB • ${file.type.startsWith("video/") ? "Video clip" : "Hình ảnh"}`;
+  el("dropzone-file-size").textContent = `${mb} MB • ${file.type.startsWith("video/") ? t().videoBadge : t().imageBadge}`;
 
   if (file.type.startsWith("image/")) {
     previewObjectUrl = URL.createObjectURL(file);
@@ -177,7 +442,7 @@ function fileToBase64(file) {
       const comma = res.indexOf(",");
       resolve(comma >= 0 ? res.slice(comma + 1) : res);
     };
-    reader.onerror = () => reject(new Error("Không đọc được file đính kèm."));
+    reader.onerror = () => reject(new Error(t().fileReadErr));
     reader.readAsDataURL(file);
   });
 }
@@ -268,7 +533,7 @@ function renderBoard() {
   container.textContent = "";
 
   if (pageItems.length === 0) {
-    el("board-status").textContent = "Không có kết quả nào.";
+    el("board-status").textContent = t().noResults;
     const empty = document.createElement("div");
     empty.className = "empty-state";
 
@@ -297,8 +562,8 @@ function renderBoard() {
     const msg = document.createElement("p");
     msg.textContent =
       allItems.length === 0
-        ? "Capybara đang ngủ chờ góp ý đầu tiên. Hãy chia sẻ với TypyPaws nhé!"
-        : "Chưa có mục nào khớp với bộ lọc hiện tại.";
+        ? t().emptyWait
+        : t().emptyFilter;
 
     empty.append(svg, msg);
     container.appendChild(empty);
@@ -306,7 +571,7 @@ function renderBoard() {
     return;
   }
 
-  el("board-status").textContent = `Hiển thị ${list.length} phản hồi`;
+  el("board-status").textContent = t().showingCount(list.length);
 
   for (const item of pageItems) {
     const row = document.createElement("article");
@@ -317,19 +582,19 @@ function renderBoard() {
 
     const catSpan = document.createElement("span");
     catSpan.className = `fb-cat ${item.category === "Báo lỗi" ? "cat-bug" : "cat-idea"}`;
-    catSpan.textContent = item.category;
+    catSpan.textContent = translateCategory(item.category);
 
     const statusBadge = document.createElement("span");
     statusBadge.className = "fb-status";
     const dot = document.createElement("span");
     dot.className = `status-dot ${statusDotClass(item.status)}`;
     const statusText = document.createElement("span");
-    statusText.textContent = item.status;
+    statusText.textContent = translateStatus(item.status);
     statusBadge.append(dot, statusText);
 
     const nickSpan = document.createElement("span");
     nickSpan.className = "fb-nick";
-    nickSpan.textContent = item.nickname || "Ẩn danh";
+    nickSpan.textContent = item.nickname || t().anonymous;
 
     const dateSpan = document.createElement("span");
     dateSpan.className = "fb-date";
@@ -356,7 +621,7 @@ function renderBoard() {
       avatar.alt = "";
 
       const authorName = document.createElement("span");
-      authorName.textContent = "TypyPaws phản hồi";
+      authorName.textContent = t().devReplyAuthor;
 
       author.append(avatar, authorName);
 
@@ -373,7 +638,7 @@ function renderBoard() {
 
   if (totalPages > 1) {
     el("pagination").classList.remove("hidden");
-    el("page-info").textContent = `Trang ${currentPage} / ${totalPages}`;
+    el("page-info").textContent = t().pageInfo(currentPage, totalPages);
     el("prev-page").disabled = currentPage <= 1;
     el("next-page").disabled = currentPage >= totalPages;
   } else {
@@ -383,16 +648,16 @@ function renderBoard() {
 
 async function loadFeedbackBoard() {
   if (APPS_SCRIPT_URL.indexOf("PASTE_YOUR_") === 0) {
-    el("board-status").textContent = "Chưa cấu hình APPS_SCRIPT_URL trong app.js.";
+    el("board-status").textContent = t().missingScriptUrl;
     return;
   }
-  el("board-status").textContent = "Đang tải danh sách góp ý...";
+  el("board-status").textContent = t().boardLoading;
   renderLoadingSkeleton();
   try {
     const res = await fetch(APPS_SCRIPT_URL);
     const data = await res.json();
     if (!data.ok) {
-      el("board-status").textContent = data.error || "Không tải được dữ liệu.";
+      el("board-status").textContent = data.error || t().loadErr;
       el("feedback-list").textContent = "";
       return;
     }
@@ -412,7 +677,7 @@ async function loadFeedbackBoard() {
     hasLoadedBoard = true;
     renderBoard();
   } catch (_) {
-    el("board-status").textContent = "Lỗi kết nối khi tải danh sách góp ý.";
+    el("board-status").textContent = t().connErr;
     el("feedback-list").textContent = "";
   }
 }
@@ -506,33 +771,18 @@ function initLatestDownloadButton() {
   if (!btn || !metaEl) return;
 
   let resolved = null;
-  let metaText = metaEl.textContent || "Windows • Bộ cài .exe";
+  downloadMetaDefault = metaEl.textContent || "GitHub • .exe";
   let statusTimer = null;
 
   const applyResolved = (info) => {
     if (!info || !info.url) return;
     resolved = info;
+    resolvedDownloadInfo = info;
     btn.href = info.url;
     btn.removeAttribute("target");
     btn.setAttribute("download", info.name || "");
 
-    const hasDownloads = typeof info.totalDownloads === "number" && Number.isFinite(info.totalDownloads);
-    const parts = [
-      info.tag,
-      info.sizeMb ? `${info.sizeMb} MB` : "",
-      hasDownloads ? `${info.totalDownloads.toLocaleString("vi-VN")} lượt tải` : ".exe",
-    ].filter(Boolean);
-    metaText = parts.join(" • ");
-    metaEl.textContent = metaText;
-
-    if (hasDownloads) {
-      const totalText = info.totalDownloads.toLocaleString("vi-VN");
-      const hasLatest = typeof info.latestDownloads === "number" && Number.isFinite(info.latestDownloads);
-      btn.title =
-        hasLatest && info.tag
-          ? `Tổng mọi phiên bản: ${totalText} lượt tải (${info.tag}: ${info.latestDownloads.toLocaleString("vi-VN")} lượt)`
-          : `Tổng lượt tải: ${totalText} lượt`;
-    }
+    applyDownloadMeta();
 
     const footerVersion = el("footer-version");
     if (footerVersion && info.tag) {
@@ -542,9 +792,9 @@ function initLatestDownloadButton() {
 
   const showStartingStatus = () => {
     if (statusTimer) clearTimeout(statusTimer);
-    metaEl.textContent = "Đang bắt đầu tải...";
+    metaEl.textContent = t().dlStarting;
     statusTimer = setTimeout(() => {
-      metaEl.textContent = metaText;
+      metaEl.textContent = downloadMetaDefault;
       statusTimer = null;
     }, 2500);
   };
@@ -563,14 +813,14 @@ function initLatestDownloadButton() {
     }
 
     e.preventDefault();
-    metaEl.textContent = "Đang lấy link tải...";
+    metaEl.textContent = t().dlFetching;
     const info = await pendingFetch;
     if (info && info.url) {
       applyResolved(info);
       showStartingStatus();
       window.location.assign(info.url);
     } else {
-      metaEl.textContent = metaText;
+      metaEl.textContent = downloadMetaDefault;
       window.open(btn.href, "_blank", "noopener,noreferrer");
     }
   });
@@ -607,6 +857,13 @@ function initPeekingPets() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  applyLanguage();
+  document.querySelectorAll(".lang-switch-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setLanguage(btn.dataset.lang);
+    });
+  });
+
   initLatestDownloadButton();
   initPeekingPets();
 
@@ -684,19 +941,19 @@ document.addEventListener("DOMContentLoaded", () => {
     clearAlert();
 
     if (APPS_SCRIPT_URL.indexOf("PASTE_YOUR_") === 0) {
-      showAlert("error", "Chưa điền APPS_SCRIPT_URL trong docs/app.js.");
+      showAlert("error", t().missingScriptUrl);
       return;
     }
 
     const content = el("content").value.trim();
     if (content.length < 5) {
-      showAlert("error", "Vui lòng nhập nội dung ít nhất 5 ký tự.");
+      showAlert("error", t().minCharsErr);
       return;
     }
 
     const btn = el("submit-btn");
     btn.disabled = true;
-    btn.textContent = "Đang gửi...";
+    btn.textContent = t().sendingBtn;
 
     try {
       let attachment = null;
@@ -712,11 +969,11 @@ document.addEventListener("DOMContentLoaded", () => {
           showAlert(
             "error",
             isVideo
-              ? "Clip vượt quá 6 MB. Hãy tải lên Drive/YouTube (Unlisted) rồi dán link vào ô bên cạnh nhé."
-              : "Ảnh sau khi nén vẫn vượt quá 5 MB."
+              ? t().videoTooBigErr
+              : t().imgTooBigErr
           );
           btn.disabled = false;
-          btn.textContent = "Gửi phản hồi";
+          btn.textContent = t().submitBtn;
           return;
         }
         const dataBase64 = await fileToBase64(fileToSend);
@@ -744,19 +1001,19 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       const data = await res.json();
       if (!data.ok) {
-        showAlert("error", data.error || "Gửi thất bại, vui lòng thử lại.");
+        showAlert("error", data.error || t().submitFailErr);
       } else {
-        showAlert("success", `Đã gửi thành công! Mã theo dõi của bạn là #${data.id}.`);
+        showAlert("success", t().submitSuccess(data.id));
         el("feedback-form").reset();
         el("char-count").textContent = "0 / 1500";
         clearSelectedFile();
         hasLoadedBoard = false;
       }
     } catch (_) {
-      showAlert("error", "Không thể kết nối tới máy chủ góp ý. Vui lòng thử lại sau.");
+      showAlert("error", t().submitConnErr);
     } finally {
       btn.disabled = false;
-      btn.textContent = "Gửi phản hồi";
+      btn.textContent = t().submitBtn;
     }
   });
 

@@ -54,16 +54,22 @@
     </div>
 
     <div class="page-wrap">
-      <header class="hero">
-        <div class="brand-row">
-          <div class="brand-badge">
-            <img src="./favicon.png" alt="TypyPaws" />
+      <header class="hero hero-stacked">
+        <div class="hero-top">
+          <div class="brand-row">
+            <div class="brand-badge">
+              <img src="./favicon.png" alt="TypyPaws" />
+            </div>
+            <div>
+              <h1 data-i18n="heroTitle">TypyPaws — Góp ý &amp; Báo lỗi</h1>
+              <p class="subtitle" data-i18n="heroSubtitle">
+                Gửi phản hồi trực tiếp cho tác giả và theo dõi tiến độ xử lý từng mục
+              </p>
+            </div>
           </div>
-          <div>
-            <h1>TypyPaws — Góp ý &amp; Báo lỗi</h1>
-            <p class="subtitle">
-              Gửi phản hồi trực tiếp cho tác giả và theo dõi tiến độ xử lý từng mục
-            </p>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-switch-btn" data-lang="en">EN</button>
+            <button type="button" class="lang-switch-btn active" data-lang="vi">VI</button>
           </div>
         </div>
         <div class="hero-actions">
@@ -84,7 +90,28 @@
             </span>
             <span class="download-btn-text">
               <span class="download-btn-title">Microsoft Store</span>
-              <span class="download-btn-meta">Windows • 1-click</span>
+              <span class="download-btn-meta" data-i18n="storeMeta">Windows • 1-click</span>
+            </span>
+          </a>
+          <a
+            id="download-itch-btn"
+            class="download-btn download-btn-itch"
+            href="https://vindween.itch.io/typypaws"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="download-btn-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="12" rx="4" />
+                <line x1="6" y1="12" x2="10" y2="12" />
+                <line x1="8" y1="10" x2="8" y2="14" />
+                <circle cx="15.5" cy="11" r="0.9" fill="currentColor" stroke="none" />
+                <circle cx="17.5" cy="13" r="0.9" fill="currentColor" stroke="none" />
+              </svg>
+            </span>
+            <span class="download-btn-text">
+              <span class="download-btn-title">itch.io</span>
+              <span class="download-btn-meta" data-i18n="itchMeta">Portable • .zip</span>
             </span>
           </a>
           <a
@@ -102,7 +129,7 @@
               </svg>
             </span>
             <span class="download-btn-text">
-              <span class="download-btn-title">Bản .exe</span>
+              <span class="download-btn-title" data-i18n="exeTitle">Bản .exe</span>
               <span id="download-latest-meta" class="download-btn-meta">GitHub • .exe</span>
             </span>
           </a>
@@ -115,7 +142,7 @@
             <path d="M12 20h9" />
             <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
           </svg>
-          <span>Gửi góp ý / Báo lỗi</span>
+          <span data-i18n="tabSubmit">Gửi góp ý / Báo lỗi</span>
         </button>
         <button type="button" class="nav-tab" id="tab-btn-board" data-tab="board" role="tab" aria-selected="false">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -126,7 +153,7 @@
             <line x1="3" y1="12" x2="3.01" y2="12" />
             <line x1="3" y1="18" x2="3.01" y2="18" />
           </svg>
-          <span>Danh sách &amp; Tiến độ</span>
+          <span data-i18n="tabBoard">Danh sách &amp; Tiến độ</span>
           <span id="tab-board-count" class="tab-count hidden">0</span>
         </button>
       </nav>
@@ -134,7 +161,7 @@
       <main>
         <!-- TAB 1: SUBMIT FORM -->
         <section id="panel-submit" class="surface-card surface-card-has-pets">
-          <div class="peeking-pets" id="peeking-pets" aria-hidden="true" title="Mèo &amp; Capybara đang hóng bạn gõ phím">
+          <div class="peeking-pets" id="peeking-pets" aria-hidden="true" title="Mèo &amp; Capybara đang hóng bạn gõ phím" data-i18n-title="peekingPetsTitle">
             <!-- Peeking Cat -->
             <svg class="peeking-pet-svg" width="64" height="52" viewBox="0 0 64 52" fill="none">
               <g class="pet-head">
@@ -193,7 +220,7 @@
               <line x1="8" y1="21" x2="16" y2="21" />
               <line x1="12" y1="17" x2="12" y2="21" />
             </svg>
-            <span>Ngữ cảnh từ app:</span>
+            <span data-i18n="appContextLabel">Ngữ cảnh từ app:</span>
             <strong id="app-context-text"></strong>
           </div>
 
@@ -210,7 +237,7 @@
 
             <div class="grid-2">
               <div class="field">
-                <label for="nickname" class="field-label">
+                <label for="nickname" class="field-label" data-i18n-html="nicknameLabel">
                   Biệt danh <span class="label-optional">(không bắt buộc)</span>
                 </label>
                 <input
@@ -218,11 +245,12 @@
                   id="nickname"
                   maxlength="40"
                   placeholder="Để trống sẽ hiển thị: Ẩn danh"
+                  data-i18n-placeholder="nicknamePlaceholder"
                 />
               </div>
 
               <div class="field">
-                <span class="field-label">Phân loại</span>
+                <span class="field-label" data-i18n="categoryLabel">Phân loại</span>
                 <div class="cat-pills" role="group" aria-label="Phân loại phản hồi">
                   <button type="button" class="cat-pill active" data-cat="Báo lỗi">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -238,7 +266,7 @@
                       <path d="M22 13h-4" />
                       <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4" />
                     </svg>
-                    <span>Báo lỗi</span>
+                    <span data-i18n="catBug">Báo lỗi</span>
                   </button>
                   <button type="button" class="cat-pill" data-cat="Góp ý">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -246,7 +274,7 @@
                       <path d="M10 22h4" />
                       <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
                     </svg>
-                    <span>Góp ý tính năng</span>
+                    <span data-i18n="catIdea">Góp ý tính năng</span>
                   </button>
                 </div>
               </div>
@@ -254,7 +282,7 @@
 
             <div class="field">
               <div class="label-row">
-                <label for="content" class="field-label">Nội dung chi tiết *</label>
+                <label for="content" class="field-label" data-i18n="contentLabel">Nội dung chi tiết *</label>
                 <span id="char-count" class="char-counter">0 / 1500</span>
               </div>
               <textarea
@@ -264,12 +292,13 @@
                 maxlength="1500"
                 required
                 placeholder="Mô tả rõ lỗi gặp phải (ở loài nào, cử chỉ nào...) hoặc ý tưởng bạn muốn thêm..."
+                data-i18n-placeholder="contentPlaceholder"
               ></textarea>
             </div>
 
             <div class="grid-2 media-grid">
               <div class="field">
-                <span class="field-label">
+                <span class="field-label" data-i18n-html="attachmentLabel">
                   Đính kèm ảnh / clip ngắn <span class="label-optional">(Ảnh ≤ 5 MB, Clip ≤ 6 MB)</span>
                 </span>
 
@@ -295,12 +324,12 @@
                         <line x1="12" y1="3" x2="12" y2="15" />
                       </svg>
                     </div>
-                    <div class="dropzone-title">Kéo thả ảnh / clip vào đây hoặc bấm để chọn tệp</div>
+                    <div class="dropzone-title" data-i18n="dropzoneTitle">Kéo thả ảnh / clip vào đây hoặc bấm để chọn tệp</div>
                     <div class="dropzone-sub">PNG, JPG, WebP, GIF (≤ 5 MB) • MP4, WebM (≤ 6 MB)</div>
                   </div>
 
                   <div id="dropzone-selected" class="dropzone-selected hidden">
-                    <img id="dropzone-thumb" class="dropzone-thumb hidden" alt="Xem trước tệp đính kèm" />
+                    <img id="dropzone-thumb" class="dropzone-thumb hidden" alt="Preview" />
                     <div id="dropzone-video-badge" class="dropzone-video-badge hidden" aria-hidden="true">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
                         <polygon points="23 7 16 12 23 17 23 7" />
@@ -316,7 +345,8 @@
                       id="dropzone-clear"
                       class="dropzone-clear-btn"
                       title="Xóa tệp đã chọn"
-                      aria-label="Xóa tệp đã chọn"
+                      data-i18n-title="dropzoneClear"
+                      aria-label="Remove file"
                     >
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="18" y1="6" x2="6" y2="18" />
@@ -331,14 +361,14 @@
                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                     <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                   </svg>
-                  <span>
+                  <span data-i18n-html="attachmentPrivacyNote">
                     Ảnh và clip đính kèm chỉ gửi riêng tới Google Drive cá nhân của tác giả để kiểm tra lỗi, <strong>không hiển thị công khai</strong> trên trang này.
                   </span>
                 </div>
               </div>
 
               <div class="field">
-                <label for="media-link" class="field-label">
+                <label for="media-link" class="field-label" data-i18n-html="mediaLinkLabel">
                   Hoặc dán link ảnh / video <span class="label-optional">(Google Drive / YouTube...)</span>
                 </label>
                 <input
@@ -352,7 +382,7 @@
                     <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
                     <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                   </svg>
-                  <span>
+                  <span data-i18n-html="mediaLinkNote">
                     Nếu muốn gửi nhiều ảnh, ảnh chất lượng cao hoặc clip quay màn hình dài hơn 6 MB, hãy tải lên Google Drive (bật <strong>Bất kỳ ai có đường liên kết đều xem được</strong>) hoặc YouTube (chế độ <strong>Unlisted</strong> — chỉ người có link mới xem được) rồi dán link tại đây.
                   </span>
                 </div>
@@ -362,7 +392,7 @@
             <div id="submit-alert" class="alert hidden" role="status"></div>
 
             <div class="form-footer">
-              <button type="submit" class="btn-primary" id="submit-btn">
+              <button type="submit" class="btn-primary" id="submit-btn" data-i18n="submitBtn">
                 Gửi phản hồi
               </button>
             </div>
@@ -374,44 +404,44 @@
           <div class="board-controls-bar">
             <div class="status-pills" id="status-filters">
               <button type="button" class="filter-pill active" data-status="open">
-                <span>Đang mở</span>
+                <span data-i18n="filterOpen">Đang mở</span>
                 <span class="pill-count" id="count-open">0</span>
               </button>
               <button type="button" class="filter-pill" data-status="Mới">
                 <span class="status-dot dot-new"></span>
-                <span>Mới</span>
+                <span data-i18n="statusNew">Mới</span>
                 <span class="pill-count" id="count-new">0</span>
               </button>
               <button type="button" class="filter-pill" data-status="Đã ghi nhận">
                 <span class="status-dot dot-ack"></span>
-                <span>Đã ghi nhận</span>
+                <span data-i18n="statusAck">Đã ghi nhận</span>
                 <span class="pill-count" id="count-ack">0</span>
               </button>
               <button type="button" class="filter-pill" data-status="Đang xử lý">
                 <span class="status-dot dot-wip"></span>
-                <span>Đang xử lý</span>
+                <span data-i18n="statusWip">Đang xử lý</span>
                 <span class="pill-count" id="count-wip">0</span>
               </button>
               <button type="button" class="filter-pill" data-status="Đã xong">
                 <span class="status-dot dot-done"></span>
-                <span>Đã xong</span>
+                <span data-i18n="statusDone">Đã xong</span>
                 <span class="pill-count" id="count-done">0</span>
               </button>
               <button type="button" class="filter-pill" data-status="all">
-                <span>Tất cả</span>
+                <span data-i18n="filterAll">Tất cả</span>
                 <span class="pill-count" id="count-all">0</span>
               </button>
             </div>
 
             <div class="toolbar-controls">
-              <select id="cat-filter" aria-label="Lọc theo phân loại">
-                <option value="all">Mọi phân loại</option>
-                <option value="Báo lỗi">Báo lỗi</option>
-                <option value="Góp ý">Góp ý</option>
+              <select id="cat-filter" aria-label="Filter by category">
+                <option value="all" data-i18n="catAll">Mọi phân loại</option>
+                <option value="Báo lỗi" data-i18n="catBug">Báo lỗi</option>
+                <option value="Góp ý" data-i18n="catIdeaOpt">Góp ý</option>
               </select>
-              <select id="sort-order" aria-label="Sắp xếp">
-                <option value="newest">Mới nhất</option>
-                <option value="oldest">Cũ nhất</option>
+              <select id="sort-order" aria-label="Sort order">
+                <option value="newest" data-i18n="sortNewest">Mới nhất</option>
+                <option value="oldest" data-i18n="sortOldest">Cũ nhất</option>
               </select>
               <div class="search-wrap">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -422,7 +452,8 @@
                   type="search"
                   id="search-box"
                   placeholder="Tìm biệt danh, nội dung..."
-                  aria-label="Tìm kiếm"
+                  data-i18n-placeholder="searchPlaceholder"
+                  aria-label="Search"
                 />
               </div>
               <button type="button" class="btn-secondary" id="refresh-btn">
@@ -431,66 +462,81 @@
                   <polyline points="1 20 1 14 7 14" />
                   <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
                 </svg>
-                <span>Làm mới</span>
+                <span data-i18n="refreshBtn">Làm mới</span>
               </button>
             </div>
           </div>
 
-          <div id="board-status" class="board-status">Đang tải danh sách góp ý...</div>
+          <div id="board-status" class="board-status" data-i18n="boardLoading">Đang tải danh sách góp ý...</div>
 
           <div id="feedback-list" class="surface-list"></div>
 
           <div class="pagination hidden" id="pagination">
-            <button type="button" class="btn-secondary" id="prev-page">Trang trước</button>
+            <button type="button" class="btn-secondary" id="prev-page" data-i18n="prevPage">Trang trước</button>
             <span id="page-info"></span>
-            <button type="button" class="btn-secondary" id="next-page">Trang sau</button>
+            <button type="button" class="btn-secondary" id="next-page" data-i18n="nextPage">Trang sau</button>
           </div>
         </section>
       </main>
 
       <footer class="site-footer">
-        <div class="species-strip" aria-label="10 loài thú cưng trong TypyPaws">
-          <div class="species-chip" title="Mèo">
-            <img src="./assets/species/icon_cat.png" alt="Mèo" width="30" height="30" loading="lazy" />
+        <div class="species-strip" aria-label="11 species in TypyPaws">
+          <div class="species-chip" title="Mèo / Cat">
+            <img src="./assets/species/icon_cat.png" alt="Cat" width="30" height="30" loading="lazy" />
           </div>
           <div class="species-chip" title="Capybara">
             <img src="./assets/species/icon_capybara.png" alt="Capybara" width="30" height="30" loading="lazy" />
           </div>
-          <div class="species-chip" title="Rồng Răng Sún">
-            <img src="./assets/species/icon_toothless.png" alt="Rồng Răng Sún" width="30" height="30" loading="lazy" />
+          <div class="species-chip" title="Chó (Corgi, Shiba, Husky) / Dog">
+            <img src="./assets/species/icon_dog.png" alt="Dog" width="30" height="30" loading="lazy" />
           </div>
-          <div class="species-chip" title="Thỏ">
-            <img src="./assets/species/icon_rabbit.png" alt="Thỏ" width="30" height="30" loading="lazy" />
+          <div class="species-chip" title="Răng Sún / Toothless">
+            <img src="./assets/species/icon_toothless.png" alt="Toothless" width="30" height="30" loading="lazy" />
           </div>
-          <div class="species-chip" title="Sóc">
-            <img src="./assets/species/icon_squirrel.png" alt="Sóc" width="30" height="30" loading="lazy" />
+          <div class="species-chip" title="Thỏ / Rabbit">
+            <img src="./assets/species/icon_rabbit.png" alt="Rabbit" width="30" height="30" loading="lazy" />
           </div>
-          <div class="species-chip" title="Bạch tuộc">
-            <img src="./assets/species/icon_octopus.png" alt="Bạch tuộc" width="30" height="30" loading="lazy" />
+          <div class="species-chip" title="Sóc / Squirrel">
+            <img src="./assets/species/icon_squirrel.png" alt="Squirrel" width="30" height="30" loading="lazy" />
           </div>
-          <div class="species-chip" title="Cua">
-            <img src="./assets/species/icon_crab.png" alt="Cua" width="30" height="30" loading="lazy" />
+          <div class="species-chip" title="Bạch tuộc / Octopus">
+            <img src="./assets/species/icon_octopus.png" alt="Octopus" width="30" height="30" loading="lazy" />
           </div>
-          <div class="species-chip" title="Lạc đà">
-            <img src="./assets/species/icon_camel.png" alt="Lạc đà" width="30" height="30" loading="lazy" />
+          <div class="species-chip" title="Cua / Crab">
+            <img src="./assets/species/icon_crab.png" alt="Crab" width="30" height="30" loading="lazy" />
           </div>
-          <div class="species-chip" title="Thằn lằn">
-            <img src="./assets/species/icon_gecko.png" alt="Thằn lằn" width="30" height="30" loading="lazy" />
+          <div class="species-chip" title="Lạc đà / Camel">
+            <img src="./assets/species/icon_camel.png" alt="Camel" width="30" height="30" loading="lazy" />
           </div>
-          <div class="species-chip" title="Gián">
-            <img src="./assets/species/icon_cockroach.png" alt="Gián" width="30" height="30" loading="lazy" />
+          <div class="species-chip" title="Tắc kè / Gecko">
+            <img src="./assets/species/icon_gecko.png" alt="Gecko" width="30" height="30" loading="lazy" />
+          </div>
+          <div class="species-chip" title="Gián / Cockroach">
+            <img src="./assets/species/icon_cockroach.png" alt="Cockroach" width="30" height="30" loading="lazy" />
           </div>
         </div>
         <div class="footer-meta">
-          <span>TypyPaws <strong id="footer-version">v0.4.0</strong> • 10 loài thú cưng gõ phím trên Windows</span>
+          <span>
+            TypyPaws <strong id="footer-version">v0.6.1</strong> &bull;
+            <span data-i18n="footerTagline">11 loài thú cưng gõ phím trên Windows</span>
+          </span>
           <span class="footer-sep" aria-hidden="true">•</span>
           <a
             class="footer-link"
             href="https://github.com/VindWeen/TypyPaws-releases/releases"
             target="_blank"
             rel="noopener noreferrer"
+            data-i18n="footerReleases"
           >
             Xem lịch sử cập nhật (Release Notes)
+          </a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a
+            class="footer-link"
+            href="./privacy.html"
+            data-i18n="footerPrivacy"
+          >
+            Chính sách quyền riêng tư
           </a>
         </div>
       </footer>
