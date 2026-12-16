@@ -90,7 +90,7 @@
       <main>
         <section class="surface-card policy-card">
           <div class="policy-meta">
-            Effective Date: December 3, 2026 • App: TypyPaws (TaTranVinhQuang.TypyPaws)
+            Effective Date: December 16, 2026 • App: TypyPaws (TaTranVinhQuang.TypyPaws)
           </div>
 
           <div class="highlight-box">
@@ -103,18 +103,20 @@
               TypyPaws uses standard Windows low-level input hooks (<code>WH_KEYBOARD_LL</code> and <code>WH_MOUSE_LL</code>) so your chosen desktop pet can tap keys, follow cursor movement, and trigger playful gestures in real time while you work or game.
             </p>
             <ul>
-              <li><strong>Zero Keystroke Logging:</strong> Key press events are immediately mapped to animation states in local RAM and discarded instantly. TypyPaws never builds or saves text buffers, typing history, or usage logs.</li>
+              <li><strong>Zero Keystroke Content Logging:</strong> Key press events are mapped to animation states in local RAM and discarded immediately. TypyPaws never builds or saves text buffers, key characters, typed words, or keystroke logs.</li>
               <li><strong>No Network Transmission of Input:</strong> Your typing and mouse activity never leave your device.</li>
-              <li><strong>Built-in Password Privacy Shield:</strong> Using Windows UI Automation / MSAA focus inspection, whenever focus moves into a password input box, TypyPaws automatically pauses key-label rendering and makes the pet cover its eyes.</li>
-              <li><strong>Anti-Cheat Safe Pause:</strong> Users can unhook keyboard/mouse monitoring at any time via System Tray or Settings, and full-screen exclusive games are detected automatically to reduce background activity.</li>
+              <li><strong>Built-in Password Privacy Shield:</strong> Using Windows UI Automation / MSAA focus inspection, whenever focus moves into a password input box, TypyPaws automatically blocks key forwarding, pauses the hourly counter, hides floating key labels, and makes the pet cover its eyes.</li>
+              <li><strong>Anti-Cheat Safe Pause:</strong> Users can unhook keyboard/mouse monitoring at any time via System Tray, Radial Menu, or Settings (manually or automatically by app list), and full-screen games are detected automatically for Game Eco / Yield mode.</li>
             </ul>
           </div>
 
           <div class="policy-section">
-            <h2>2. Local Settings &amp; System Clock</h2>
-            <p>
-              Your preferences (selected pet species, breed, colors, scale, desk clock style, and audio volume) are saved locally on your computer at <code>%APPDATA%\com.typypaws.app\settings.json</code>. The optional mini Desk Clock reads your local Windows system clock via <code>GetLocalTime</code> and sends no data online.
-            </p>
+            <h2>2. Local Settings, 24h Activity Counter &amp; Optional Local OBS Stream</h2>
+            <ul>
+              <li><strong>Local Settings:</strong> Your preferences (pet species, breed, name tags, colors, scale, Dark Mode, desk clock style, saved presets, and audio volume) are saved locally on your computer at <code>%APPDATA%\com.typypaws.app\settings.json</code>.</li>
+              <li><strong>Local-Only 24-Hour Activity Counter:</strong> TypyPaws maintains simple hourly aggregate counts (total key presses and mouse clicks per hour — <em>never</em> key contents or characters) in <code>%APPDATA%\com.typypaws.app\activity_stats.json</code> (capped at 120 days) so you can view your daily rhythm chart or export a local PNG summary card. Counting pauses automatically inside password fields, and you can reset any day's counts with one click.</li>
+              <li><strong>System Clock &amp; Optional Local OBS Server:</strong> The mini Desk Clock and wrap-up reminders read your local Windows clock via <code>GetLocalTime</code>. The optional OBS Browser Source feature is turned <strong>off by default</strong> (zero ports opened) and only binds locally to <code>127.0.0.1</code> when explicitly enabled by you.</li>
+            </ul>
           </div>
 
           <div class="policy-section">
@@ -143,10 +145,10 @@
           <div class="policy-section">
             <h2>Tóm tắt Chính sách Quyền riêng tư (Tiếng Việt)</h2>
             <ul>
-              <li><strong>Không lưu &amp; không gửi phím gõ:</strong> TypyPaws chỉ đọc tín hiệu gõ phím/di chuột cục bộ trên RAM để thú cưng gõ phím và di chuyển theo bạn; tuyệt đối không ghi nhật ký phím (keylog) và không gửi dữ liệu gõ lên mạng.</li>
-              <li><strong>Tự động che mắt ở ô mật khẩu:</strong> Khi con trỏ đặt vào ô nhập mật khẩu, thú cưng tự lấy tay che mắt và tạm ẩn chữ phím bay.</li>
-              <li><strong>Cấu hình lưu nội bộ:</strong> Mọi thiết lập thú cưng và đồng hồ mini được lưu ngay trên máy bạn tại <code>%APPDATA%\com.typypaws.app\settings.json</code>.</li>
-              <li><strong>Bản Microsoft Store không tự tải file ngoài:</strong> Mọi bản cập nhật của bản Store do Microsoft Store tự phân phối.</li>
+              <li><strong>Tuyệt đối không lưu &amp; không gửi nội dung phím gõ:</strong> TypyPaws chỉ đọc tín hiệu gõ phím/di chuột cục bộ trên RAM để thú cưng tương tác theo bạn; tuyệt đối không ghi nhận ký tự/văn bản (keylog) và không gửi bất kỳ dữ liệu gõ nào lên mạng.</li>
+              <li><strong>Tự động che mắt ở ô mật khẩu:</strong> Khi con trỏ đặt vào ô nhập mật khẩu, thú cưng tự che mắt, tạm ẩn chữ phím bay và ngưng đếm thống kê.</li>
+              <li><strong>Thống kê 24h &amp; Cấu hình lưu 100% nội bộ:</strong> Thiết lập cá nhân lưu tại <code>%APPDATA%\com.typypaws.app\settings.json</code> và bộ đếm tổng số phím/click theo giờ (tối đa 120 ngày, không chứa nội dung phím) lưu tại <code>activity_stats.json</code> ngay trên máy bạn.</li>
+              <li><strong>OBS cục bộ &amp; Bản Microsoft Store:</strong> Máy chủ OBS (nếu bạn tự bật) chỉ chạy nội bộ trên <code>127.0.0.1</code>; bản Microsoft Store không tự tải file ngoài và mọi bản cập nhật do Microsoft Store phân phối.</li>
             </ul>
           </div>
         </section>
